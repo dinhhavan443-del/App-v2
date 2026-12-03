@@ -1,0 +1,387 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AACAE149AA18402685462134 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBE267B80B85717B75F2F278 /* App.swift */; };
+		58FA0AA9057B0B231DF179C5 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4B0704A40A4260BE8F8743 /* Components.swift */; };
+		5BFE47FCB10D2DE2728E9C9C /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F25C8503441323A1C7B8DD /* DashboardView.swift */; };
+		026717B8CE36BC4A02E74795 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B140F584F603580E893EBD62 /* Theme.swift */; };
+		5C96A02BAD6E13C6330FCA84 /* AimEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AEE7D5B457A5E0772DF9EB8 /* AimEngine.swift */; };
+		D547ADE382193ED79D8DE95C /* CapabilityProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3893C2F5B43E14633DFB4585 /* CapabilityProbe.swift */; };
+		756A4B8E834682D945FF1EC5 /* ContainerAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1785C7F15B237796F24FCE8 /* ContainerAccess.swift */; };
+		194C42BEC001DFB73473412D /* DeviceProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3E59CD1A3743731935D314 /* DeviceProfile.swift */; };
+		433D5CFF05AB0E9042E3C55F /* EngineBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A456D4C651808033D0477E21 /* EngineBridge.swift */; };
+		2EE2D686777D3060B5CB13C4 /* FileVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AB283EC0503DBB9E2DCF0A2 /* FileVault.swift */; };
+		3F8405C2BA0B17D3605C8AD6 /* Patch3105.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D652752F4F9798B10341B73 /* Patch3105.swift */; };
+		AA44FF8F06967922A8329F8A /* AimView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16D4326A9510093BB19BB1E4 /* AimView.swift */; };
+		C90F6FEBFE2CD370533F53DF /* Chrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ACAD10F0723C6CFA82AD320 /* Chrome.swift */; };
+		E8F88144CC5BF9C97298507A /* FilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3F362EA566B6567EA3C644 /* FilesView.swift */; };
+		DAFB1D9453634411A8ABA9EB /* GuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A4A64D89148CA705862AC96 /* GuideView.swift */; };
+		2DB7E629B567C36D304008FB /* PatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC13C8AAE4445EAA3EADC2FC /* PatchView.swift */; };
+		F32D2E87F5843FF821D3B2DD /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109CDE67E6F1CAE2B62861F7 /* RootView.swift */; };
+		7F7A58C364E945590B3F359C /* SystemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E655A5F22624358C74C5B59 /* SystemView.swift */; };
+		78779BDA265F6A07FE07C914 /* VisualView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E09F21008599E7D9C93936B /* VisualView.swift */; };
+		19D72C22E37F5A4505B4D8AC /* ObjCProbe.m in Sources */ = {isa = PBXBuildFile; fileRef = CAF95869C5C79CA42EB8FA92 /* ObjCProbe.m */; };
+		98B598227C32C15092300398 /* Goc_FFM.3105 in Resources */ = {isa = PBXBuildFile; fileRef = 97FF67927AB8BA77025DEDEF /* Goc_FFM.3105 */; };
+		68B4CD623368DC159E2E933D /* Goc_FFTH.3105 in Resources */ = {isa = PBXBuildFile; fileRef = 3F51E1B394160B9D694C3C69 /* Goc_FFTH.3105 */; };
+		01CE26CD5C3ED6C77626C37B /* NECK_FFM.3105 in Resources */ = {isa = PBXBuildFile; fileRef = E8AE78E655B2C2B187FAF65E /* NECK_FFM.3105 */; };
+		FCF848E5FDB5EB5C6616AB92 /* Neck_FFTH.3105 in Resources */ = {isa = PBXBuildFile; fileRef = 778FBB2A36A3D69955B8D7C9 /* Neck_FFTH.3105 */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		CBE267B80B85717B75F2F278 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		EE4B0704A40A4260BE8F8743 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		50F25C8503441323A1C7B8DD /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		B140F584F603580E893EBD62 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		9AEE7D5B457A5E0772DF9EB8 /* AimEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimEngine.swift; sourceTree = "<group>"; };
+		3893C2F5B43E14633DFB4585 /* CapabilityProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapabilityProbe.swift; sourceTree = "<group>"; };
+		B1785C7F15B237796F24FCE8 /* ContainerAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerAccess.swift; sourceTree = "<group>"; };
+		0B3E59CD1A3743731935D314 /* DeviceProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceProfile.swift; sourceTree = "<group>"; };
+		A456D4C651808033D0477E21 /* EngineBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineBridge.swift; sourceTree = "<group>"; };
+		1AB283EC0503DBB9E2DCF0A2 /* FileVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileVault.swift; sourceTree = "<group>"; };
+		8D652752F4F9798B10341B73 /* Patch3105.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Patch3105.swift; sourceTree = "<group>"; };
+		16D4326A9510093BB19BB1E4 /* AimView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimView.swift; sourceTree = "<group>"; };
+		1ACAD10F0723C6CFA82AD320 /* Chrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chrome.swift; sourceTree = "<group>"; };
+		4A3F362EA566B6567EA3C644 /* FilesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesView.swift; sourceTree = "<group>"; };
+		4A4A64D89148CA705862AC96 /* GuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideView.swift; sourceTree = "<group>"; };
+		DC13C8AAE4445EAA3EADC2FC /* PatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatchView.swift; sourceTree = "<group>"; };
+		109CDE67E6F1CAE2B62861F7 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		3E655A5F22624358C74C5B59 /* SystemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemView.swift; sourceTree = "<group>"; };
+		5E09F21008599E7D9C93936B /* VisualView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualView.swift; sourceTree = "<group>"; };
+		CAF95869C5C79CA42EB8FA92 /* ObjCProbe.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ObjCProbe.m; sourceTree = "<group>"; };
+		31D98905F931D6C4903C48A6 /* Pedinhios-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Pedinhios-Bridging-Header.h; sourceTree = "<group>"; };
+		C62834465A9C1848A409C5E6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CF8BD4450EBE25EEFEA53832 /* AimlockPedinhios.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AimlockPedinhios.entitlements; sourceTree = "<group>"; };
+		97FF67927AB8BA77025DEDEF /* Goc_FFM.3105 */ = {isa = PBXFileReference; lastKnownFileType = file; path = Goc_FFM.3105; sourceTree = "<group>"; };
+		3F51E1B394160B9D694C3C69 /* Goc_FFTH.3105 */ = {isa = PBXFileReference; lastKnownFileType = file; path = Goc_FFTH.3105; sourceTree = "<group>"; };
+		E8AE78E655B2C2B187FAF65E /* NECK_FFM.3105 */ = {isa = PBXFileReference; lastKnownFileType = file; path = NECK_FFM.3105; sourceTree = "<group>"; };
+		778FBB2A36A3D69955B8D7C9 /* Neck_FFTH.3105 */ = {isa = PBXFileReference; lastKnownFileType = file; path = Neck_FFTH.3105; sourceTree = "<group>"; };
+		A382B57F5EAF9752DD59B4CC /* AimlockPedinhios.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AimlockPedinhios.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		EA8594C83D82D703505DFABE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A2772EB5676ED2B691193947 = {
+			isa = PBXGroup;
+			children = (
+				BFB54E2AE2C8B86FF2185FFD /* Sources */,
+				8241ED42B56CC1DA7F726566 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8241ED42B56CC1DA7F726566 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A382B57F5EAF9752DD59B4CC /* AimlockPedinhios.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BFB54E2AE2C8B86FF2185FFD /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				CBE267B80B85717B75F2F278 /* App.swift */,
+				EE4B0704A40A4260BE8F8743 /* Components.swift */,
+				50F25C8503441323A1C7B8DD /* DashboardView.swift */,
+				B140F584F603580E893EBD62 /* Theme.swift */,
+				6721D039D3ED325E1F68C229 /* Engine */,
+				3CFFCE6CA245ADF5FC27600D /* Views */,
+				D7836E24B5D1D972A77E37FB /* Resources */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		6721D039D3ED325E1F68C229 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				9AEE7D5B457A5E0772DF9EB8 /* AimEngine.swift */,
+				3893C2F5B43E14633DFB4585 /* CapabilityProbe.swift */,
+				B1785C7F15B237796F24FCE8 /* ContainerAccess.swift */,
+				0B3E59CD1A3743731935D314 /* DeviceProfile.swift */,
+				A456D4C651808033D0477E21 /* EngineBridge.swift */,
+				1AB283EC0503DBB9E2DCF0A2 /* FileVault.swift */,
+				8D652752F4F9798B10341B73 /* Patch3105.swift */,
+				CAF95869C5C79CA42EB8FA92 /* ObjCProbe.m */,
+				31D98905F931D6C4903C48A6 /* Pedinhios-Bridging-Header.h */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		3CFFCE6CA245ADF5FC27600D /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				16D4326A9510093BB19BB1E4 /* AimView.swift */,
+				1ACAD10F0723C6CFA82AD320 /* Chrome.swift */,
+				4A3F362EA566B6567EA3C644 /* FilesView.swift */,
+				4A4A64D89148CA705862AC96 /* GuideView.swift */,
+				DC13C8AAE4445EAA3EADC2FC /* PatchView.swift */,
+				109CDE67E6F1CAE2B62861F7 /* RootView.swift */,
+				3E655A5F22624358C74C5B59 /* SystemView.swift */,
+				5E09F21008599E7D9C93936B /* VisualView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		D7836E24B5D1D972A77E37FB /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C62834465A9C1848A409C5E6 /* Info.plist */,
+				CF8BD4450EBE25EEFEA53832 /* AimlockPedinhios.entitlements */,
+				CF300209362850FD927C3CB3 /* Patches */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		CF300209362850FD927C3CB3 /* Patches */ = {
+			isa = PBXGroup;
+			children = (
+				97FF67927AB8BA77025DEDEF /* Goc_FFM.3105 */,
+				3F51E1B394160B9D694C3C69 /* Goc_FFTH.3105 */,
+				E8AE78E655B2C2B187FAF65E /* NECK_FFM.3105 */,
+				778FBB2A36A3D69955B8D7C9 /* Neck_FFTH.3105 */,
+			);
+			path = Patches;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* AimlockPedinhios */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 85B473E14EC03EA950BE12BF /* Build configuration list for PBXNativeTarget "AimlockPedinhios" */;
+			buildPhases = (
+				80DAA310FC779194862C0D32 /* Sources */,
+				EA8594C83D82D703505DFABE /* Frameworks */,
+				16B6DB84760A9CCAF0F0E448 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AimlockPedinhios;
+			productName = AimlockPedinhios;
+			productReference = A382B57F5EAF9752DD59B4CC /* AimlockPedinhios.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					42AEFBAE01D2DFD981F7DA7D = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = B8E16E014219581415302EE5 /* Build configuration list for PBXProject "AimlockPedinhios" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = vi;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				vi,
+				Base,
+			);
+			mainGroup = A2772EB5676ED2B691193947;
+			productRefGroup = 8241ED42B56CC1DA7F726566 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* AimlockPedinhios */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		16B6DB84760A9CCAF0F0E448 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				98B598227C32C15092300398 /* Goc_FFM.3105 in Resources */,
+				68B4CD623368DC159E2E933D /* Goc_FFTH.3105 in Resources */,
+				01CE26CD5C3ED6C77626C37B /* NECK_FFM.3105 in Resources */,
+				FCF848E5FDB5EB5C6616AB92 /* Neck_FFTH.3105 in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		80DAA310FC779194862C0D32 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AACAE149AA18402685462134 /* App.swift in Sources */,
+				58FA0AA9057B0B231DF179C5 /* Components.swift in Sources */,
+				5BFE47FCB10D2DE2728E9C9C /* DashboardView.swift in Sources */,
+				026717B8CE36BC4A02E74795 /* Theme.swift in Sources */,
+				5C96A02BAD6E13C6330FCA84 /* AimEngine.swift in Sources */,
+				D547ADE382193ED79D8DE95C /* CapabilityProbe.swift in Sources */,
+				756A4B8E834682D945FF1EC5 /* ContainerAccess.swift in Sources */,
+				194C42BEC001DFB73473412D /* DeviceProfile.swift in Sources */,
+				433D5CFF05AB0E9042E3C55F /* EngineBridge.swift in Sources */,
+				2EE2D686777D3060B5CB13C4 /* FileVault.swift in Sources */,
+				3F8405C2BA0B17D3605C8AD6 /* Patch3105.swift in Sources */,
+				AA44FF8F06967922A8329F8A /* AimView.swift in Sources */,
+				C90F6FEBFE2CD370533F53DF /* Chrome.swift in Sources */,
+				E8F88144CC5BF9C97298507A /* FilesView.swift in Sources */,
+				DAFB1D9453634411A8ABA9EB /* GuideView.swift in Sources */,
+				2DB7E629B567C36D304008FB /* PatchView.swift in Sources */,
+				F32D2E87F5843FF821D3B2DD /* RootView.swift in Sources */,
+				7F7A58C364E945590B3F359C /* SystemView.swift in Sources */,
+				78779BDA265F6A07FE07C914 /* VisualView.swift in Sources */,
+				19D72C22E37F5A4505B4D8AC /* ObjCProbe.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		FE2623038A9282E674CDA872 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = "gnu11";
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "15.0";
+				SDKROOT = "iphoneos";
+				SWIFT_VERSION = "5.0";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = "0";
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MTL_ENABLE_DEBUG_INFO = "INCLUDE_SOURCE";
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E3D58890E951B537A8EFFEFE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = "gnu11";
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "15.0";
+				SDKROOT = "iphoneos";
+				SWIFT_VERSION = "5.0";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		06FE5C61ADF82FA935C5CC10 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_ENTITLEMENTS = "Sources/Resources/AimlockPedinhios.entitlements";
+				CURRENT_PROJECT_VERSION = "3";
+				MARKETING_VERSION = "2.0.0";
+				ENABLE_BITCODE = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Sources/Resources/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pedinhios.aimlock";
+				PRODUCT_NAME = "AimlockPedinhios";
+				SWIFT_OBJC_BRIDGING_HEADER = "Sources/Engine/Pedinhios-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = "1";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				ONLY_ACTIVE_ARCH = NO;
+			};
+			name = Debug;
+		};
+		0616623F686A195F362E887B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_ENTITLEMENTS = "Sources/Resources/AimlockPedinhios.entitlements";
+				CURRENT_PROJECT_VERSION = "3";
+				MARKETING_VERSION = "2.0.0";
+				ENABLE_BITCODE = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Sources/Resources/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pedinhios.aimlock";
+				PRODUCT_NAME = "AimlockPedinhios";
+				SWIFT_OBJC_BRIDGING_HEADER = "Sources/Engine/Pedinhios-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = "1";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_COMPILATION_MODE = "wholemodule";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B8E16E014219581415302EE5 /* Build configuration list for PBXProject "AimlockPedinhios" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FE2623038A9282E674CDA872 /* Debug */,
+				E3D58890E951B537A8EFFEFE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		85B473E14EC03EA950BE12BF /* Build configuration list for PBXNativeTarget "AimlockPedinhios" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				06FE5C61ADF82FA935C5CC10 /* Debug */,
+				0616623F686A195F362E887B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
