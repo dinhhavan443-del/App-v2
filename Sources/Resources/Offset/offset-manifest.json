@@ -1,1 +1,747 @@
-
+{
+ "schema": 1,
+ "name": "XPF kernel offset catalog",
+ "source": {
+  "ipa": "FF*DS CRACK.ipa",
+  "bundleID": "com.ff.darkspeed",
+  "libxpf": "Frameworks/libxpf.dylib",
+  "libxpfBytes": 234016,
+  "libxpfSHA256": "c2ed942283e68f2b5c6aaf62a6d31436b6102adf0ca1d63cd54bab01466e30ea",
+  "libgrabkernel2": "Frameworks/libgrabkernel2.dylib",
+  "libgrabkernel2Bytes": 103712,
+  "libgrabkernel2SHA256": "2ad9864ee34e603c6144e25f2e830676edcda5e432b44ab3f6047d4f73942d6f",
+  "ffBinarySHA256": "da13a80ff167d9301c081add9b7130399d48c65b11ef4b5a02bd194a9956e7d6",
+  "ffBinaryBytes": 23466357,
+  "xpfExports": 27,
+  "findFunctions": 114,
+  "itemCount": 79,
+  "api": [
+   "xpf_start_with_kernel_path",
+   "xpf_construct_offset_dictionary",
+   "xpf_item_resolve",
+   "xpf_item_register",
+   "xpf_find_set",
+   "xpf_get_error",
+   "xpf_stop"
+  ]
+ },
+ "note": "libxpf chỉ giải mã offset lúc chạy từ kernelcache của đúng build; trong IPA không có sẵn bảng số cố định.",
+ "items": [
+  {
+   "key": "kernelConstant.ARM_TT_L1_INDEX_MASK",
+   "kind": "constant",
+   "group": "kernelConstant",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelConstant.PT_INDEX_MAX",
+   "kind": "constant",
+   "group": "kernelConstant",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelConstant.T1SZ_BOOT",
+   "kind": "constant",
+   "group": "kernelConstant",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelConstant.kernel_el",
+   "kind": "constant",
+   "group": "kernelConstant",
+   "resolver": "xpf_find_kernel_el",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelConstant.mach_trap_count",
+   "kind": "constant",
+   "group": "kernelConstant",
+   "resolver": "xpf_find_mach_trap_count",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelConstant.nsysent",
+   "kind": "constant",
+   "group": "kernelConstant",
+   "resolver": "xpf_find_nsysent",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelConstant.pointer_mask",
+   "kind": "constant",
+   "group": "kernelConstant",
+   "resolver": "xpf_find_pointer_mask",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelGadget.br_x22",
+   "kind": "gadget",
+   "group": "kernelGadget",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelGadget.exception_return_after_check",
+   "kind": "gadget",
+   "group": "kernelGadget",
+   "resolver": "xpf_find_exception_return_after_check",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelGadget.exception_return_after_check_no_restore",
+   "kind": "gadget",
+   "group": "kernelGadget",
+   "resolver": "xpf_find_exception_return_after_check_no_restore",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelGadget.hw_lck_ticket_reserve_orig_allow_invalid_signed",
+   "kind": "gadget",
+   "group": "kernelGadget",
+   "resolver": "xpf_find_hw_lck_ticket_reserve_orig_allow_invalid_signed",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelGadget.kcall_return",
+   "kind": "gadget",
+   "group": "kernelGadget",
+   "resolver": "xpf_find_kcall_return",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelGadget.ldp_x0_x1_x8",
+   "kind": "gadget",
+   "group": "kernelGadget",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelGadget.pacda",
+   "kind": "gadget",
+   "group": "kernelGadget",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelGadget.str_x0_x19_ldr_x20",
+   "kind": "gadget",
+   "group": "kernelGadget",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelGadget.str_x8_x0",
+   "kind": "gadget",
+   "group": "kernelGadget",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelGadget.str_x8_x9",
+   "kind": "gadget",
+   "group": "kernelGadget",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelStruct.proc.struct_size",
+   "kind": "struct",
+   "group": "kernelStruct",
+   "resolver": "xpf_find_proc_struct_size",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelStruct.task.itk_space",
+   "kind": "struct",
+   "group": "kernelStruct",
+   "resolver": "xpf_find_task_itk_space",
+   "needed_for": [
+    "task"
+   ]
+  },
+  {
+   "key": "kernelStruct.thread.machine_CpuDatap",
+   "kind": "struct",
+   "group": "kernelStruct",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "task"
+   ]
+  },
+  {
+   "key": "kernelStruct.thread.machine_contextData",
+   "kind": "struct",
+   "group": "kernelStruct",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "task"
+   ]
+  },
+  {
+   "key": "kernelStruct.thread.machine_kstackptr",
+   "kind": "struct",
+   "group": "kernelStruct",
+   "resolver": "xpf_find_thread_machine_kstackptr",
+   "needed_for": [
+    "task"
+   ]
+  },
+  {
+   "key": "kernelStruct.thread.recover",
+   "kind": "struct",
+   "group": "kernelStruct",
+   "resolver": "xpf_find_thread_recover",
+   "needed_for": [
+    "task"
+   ]
+  },
+  {
+   "key": "kernelStruct.vm_map.pmap",
+   "kind": "struct",
+   "group": "kernelStruct",
+   "resolver": "xpf_find_vm_map_pmap",
+   "needed_for": [
+    "task"
+   ]
+  },
+  {
+   "key": "kernelSymbol.allproc",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_allproc",
+   "needed_for": [
+    "proc"
+   ]
+  },
+  {
+   "key": "kernelSymbol.arm_vm_init",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_arm_vm_init",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelSymbol.cdevsw",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_cdevsw",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.cpu_ttep",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_cpu_ttep",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.developer_mode_enabled",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_developer_mode_enabled",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.exception_return",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_exception_return",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelSymbol.fatal_error_fmt",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_fatal_error_fmt",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.gPhysBase",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelSymbol.gPhysSize",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelSymbol.gVirtBase",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelSymbol.hw_lck_ticket_reserve_orig_allow_invalid",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_hw_lck_ticket_reserve_orig_allow_invalid",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.iorvbar",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_iorvbar",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.kalloc_data_external",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_kalloc_data_external",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.kernproc",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_kernproc",
+   "needed_for": [
+    "proc"
+   ]
+  },
+  {
+   "key": "kernelSymbol.kfree_data_external",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_kfree_data_external",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.mac_label_set",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_mac_label_set",
+   "needed_for": [
+    "proc"
+   ]
+  },
+  {
+   "key": "kernelSymbol.mach_kobj_count",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_mach_kobj_count",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.ml_sign_thread_state",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_ml_sign_thread_state",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pe_state",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_pe_state",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.perfmon_dev_open",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_perfmon_dev_open",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.perfmon_devices",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_perfmon_devices",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.phystokv",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_phystokv",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pmap_bootstrap",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_pmap_bootstrap",
+   "needed_for": [
+    "kcall",
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pmap_enter_options_addr",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_pmap_enter_options_addr",
+   "needed_for": [
+    "kcall",
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pmap_enter_options_internal",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "kcall",
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pmap_enter_options_ppl",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pmap_enter_pv",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_pmap_enter_pv",
+   "needed_for": [
+    "kcall",
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pmap_image4_trust_caches",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_pmap_image4_trust_caches",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pmap_lookup_in_loaded_trust_caches_internal",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pmap_pin_kernel_pages",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_pmap_pin_kernel_pages",
+   "needed_for": [
+    "kcall",
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pmap_query_trust_cache_safe",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_pmap_query_trust_cache_safe",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pmap_remove_options",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_pmap_remove_options",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pmap_remove_options_ppl",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pmap_tt_deallocate",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_pmap_tt_deallocate",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pointer_mask",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_pointer_mask",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pp_attr_table",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_pp_attr_table",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.ppl_bootstrap_dispatch",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_ppl_bootstrap_dispatch",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.ppl_dispatch_section",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_ppl_dispatch_section",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.ppl_enter",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_ppl_enter",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.ppl_handler_table",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_ppl_handler_table",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.ppl_trust_cache_rt",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_ppl_trust_cache_rt",
+   "needed_for": [
+    "ppl"
+   ]
+  },
+  {
+   "key": "kernelSymbol.proc_apply_sandbox",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_proc_apply_sandbox",
+   "needed_for": [
+    "proc"
+   ]
+  },
+  {
+   "key": "kernelSymbol.proc_get_syscall_filter_mask_size",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_proc_get_syscall_filter_mask_size",
+   "needed_for": [
+    "proc"
+   ]
+  },
+  {
+   "key": "kernelSymbol.ptov_table",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_ptov_table",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelSymbol.pv_head_table",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_pv_head_table",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelSymbol.rootvnode",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_rootvnode",
+   "needed_for": [
+    "proc"
+   ]
+  },
+  {
+   "key": "kernelSymbol.start_first_cpu",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_start_first_cpu",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.task_collect_crash_info",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_task_collect_crash_info",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.task_crashinfo_release_ref",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_task_crashinfo_release_ref",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.vm_first_phys",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelSymbol.vm_first_phys_ppnum",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelSymbol.vm_last_phys",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_vm_last_phys",
+   "needed_for": [
+    "kcall"
+   ]
+  },
+  {
+   "key": "kernelSymbol.vm_page_array_beginning_addr",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.vm_page_array_ending_addr",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_item_resolve",
+   "needed_for": [
+    "diag"
+   ]
+  },
+  {
+   "key": "kernelSymbol.vn_kqfilter",
+   "kind": "symbol",
+   "group": "kernelSymbol",
+   "resolver": "xpf_find_vn_kqfilter",
+   "needed_for": [
+    "proc"
+   ]
+  }
+ ]
+}
