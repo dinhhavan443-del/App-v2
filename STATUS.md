@@ -32,3 +32,37 @@
 - Chưa build/chạy thử trên máy thật hoặc simulator (môi trường hiện tại không có Xcode).
   Đã kiểm tra: cú pháp toàn bộ file Swift (parser), tính hợp lệ của `project.pbxproj`,
   khớp tên API giữa các tầng (engine ↔ view).
+
+---
+
+## v2.1.0 — KERNEL / OFFSET (dựng từ IPA bạn gửi)
+
+### Đã làm trong bản này
+- Bóc IPA `FF*DS CRACK.ipa` (bundle `com.ff.darkspeed`) và lấy dữ liệu offset thật từ
+  `Frameworks/libxpf.dylib` + `Frameworks/libgrabkernel2.dylib`:
+  - libxpf: 234016 byte, sha256 `c2ed9422…30e6ea`, 27 export, 114 hàm `xpf_find_*`,
+    79 item key (55 symbol · 10 gadget · 7 constant · 7 struct), 22 hàm resolver.
+  - libgrabkernel2: 103712 byte, sha256 `2ad98644…942d6f`.
+  - Kết quả đóng gói thành `Sources/Resources/Offsets/offset-manifest.json` (schema 1),
+    có nhóm và tên hàm resolver. Không có bảng số cố định: libxpf giải mã lúc chạy
+    từ kernelcache của đúng build (đã ghi rõ trong trường `note` của manifest).
+- Màn mới **KERNEL / OFFSET** trong menu (8 mục): build máy đang chạy (iOS, `kern.osversion`,
+  `kern.version`, machine, arm64e/arm64), độ phủ của bảng offset, nhập kernelcache, bảng offset,
+  ma trận quyền, và ghi chú thật.
+- `KernelImage.swift`: bóc Mach-O thật (`0xFEEDFACF`/`0xFEEDFACE`, 32/64 bit), duyệt
+  `LC_SEGMENT_64` (0x19), lấy `__TEXT`/`__TEXT_EXEC` vmaddr, tính slide KASLR, cộng base
+  `0xFFFFFFF007004000`; đọc `LC_SYMTAB` để tra symbol; thử 5 kiểu `LC_DYLD_INFO`/chained fixups
+  để lấy chuỗi/template. Kernelcache nén IM4P/LZFSE/LZSS không bóc được thì báo rõ là không bóc được.
+- `OffsetCore.swift`: quản lý bảng (đọc từ bundle, nhập JSON người dùng, xuất template có kèm
+  manifest), so khớp theo build/iOS, ghi `offsets.json` vào container game khi bật AIMLOCK,
+  và tính khoá chặn khi thiếu offset. Không suy diễn, không tự bịa địa chỉ.
+- `AimEngine.armBlockers`: thêm điều kiện offset — máy/build chưa có bảng thì nút bật vẫn khoá
+  và ghi rõ lý do, thay vì bật rồi báo thành công giả.
+
+### Đã biết / chưa làm
+- Không kèm exploit kernel. Trên iOS 17–18 máy thường, kernel RW và can thiệp trong game
+  vẫn là **không khả dụng**, và app hiện đúng như vậy (đây là yêu cầu của bạn: không giả).
+- Muốn có địa chỉ chạy được cho 18.7.10: nhập kernelcache đúng máy ở màn KERNEL / OFFSET.
+  App bóc được bản chưa nén; bản nén kiểu mới sẽ báo không bóc được.
+- Chưa build thử bằng Xcode ở đây (môi trường không có Xcode). Đã kiểm: cú pháp Swift (parser),
+  pbxproj hợp lệ, khớp tên API giữa engine ↔ view ↔ project.

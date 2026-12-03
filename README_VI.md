@@ -146,6 +146,7 @@ Sources/
     VisualView.swift     ESP / Radar
     PatchView.swift      gói 3105: áp dụng / hoàn tác
     FilesView.swift      UIDocumentPicker + quản lý tệp
+    KernelView.swift     KERNEL / OFFSET: build máy, độ phủ bảng, nhập kernelcache
     SystemView.swift     ma trận quyền thật + tình trạng pin
     GuideView.swift      hướng dẫn trong app
   Engine/
@@ -157,7 +158,11 @@ Sources/
     PowerGuard.swift     pin, nhiệt, low power → nhịp cập nhật
     AimEngine.swift      trạng thái trung tâm + ghi cấu hình cho payload
     EngineBridge.swift   ghi/đọc JSON, kiểm tra SHA-256
+    KernelImage.swift    bóc Mach-O / kernelcache, slide KASLR, đọc symbol
+    OffsetCore.swift     bảng offset: đọc, nhập, xuất, so khớp build
     ObjCProbe.m          cầu nối LSApplicationWorkspace
+  Resources/
+    Offsets/offset-manifest.json   79 khoá lấy từ libxpf.dylib
 ```
 
 Muốn đổi tốc độ nhịp: `AimEngine.desiredInterval`.
@@ -173,3 +178,23 @@ Muốn đổi bundle id game: `ContainerAccess.targets`.
   nếu máy không có môi trường đặc biệt — app sẽ hiện đúng như vậy, không giả vờ.
 - Nếu build báo lỗi ký (code signing), kiểm tra lại: mặc định project đã tắt ký
   (`CODE_SIGNING_ALLOWED = NO`), phần ký do công cụ sideload làm.
+
+---
+
+## 8. KERNEL / OFFSET (v2.1)
+
+Menu có thêm mục **KERNEL / OFFSET**, lấy dữ liệu từ chính IPA bạn gửi:
+
+- `Sources/Resources/Offsets/offset-manifest.json` — 79 item key bóc từ `libxpf.dylib`
+  (55 symbol, 10 gadget, 7 constant, 7 struct), 22 hàm resolver, kèm tên hàm `xpf_find_*`
+  mà bản gốc dùng để tra. Lưu ý: trong IPA **không** có sẵn bảng số cố định — libxpf giải mã
+  offset lúc chạy từ kernelcache của đúng build, nên app không bịa số.
+- Trong app: bấm **CHỌN KERNELCACHE** để nhập kernelcache đúng máy. App bóc Mach-O,
+  lấy `__TEXT_EXEC`, trừ slide KASLR, rồi ghép với khoá trong bảng → ra địa chỉ cho build đó.
+- **XUẤT TEMPLATE** để lấy file JSON mẫu (kèm toàn bộ manifest) rồi tự điền địa chỉ cho build khác,
+  sau đó **NHẬP BẢNG** để nạp lại.
+- Build/iOS không có trong bảng thì app ghi **"CHƯA CÓ OFFSET"** và nút bật vẫn khoá.
+  Đây là chủ ý: không bịa, không giả kết nối.
+
+Lưu ý thật: bảng offset chỉ trả lời "địa chỉ ở đâu". Nó **không** thay cho exploit kernel —
+máy thường iOS 17–18 vẫn không đọc/ghi kernel được và app hiện đúng như vậy.
