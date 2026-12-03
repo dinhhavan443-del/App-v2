@@ -1,0 +1,175 @@
+# PEDINHIOS AIMLOCK v2.0.0 — Universal iOS (15 → 18.x)
+
+Bản này được làm lại từ giao diện bạn gửi, giữ nguyên phong cách **Cyber Neon Pedinhios**,
+nhưng đổi hẳn nguyên tắc hoạt động: **app chỉ báo trạng thái thật**.
+
+Không còn chuyện "đã kết nối thành công" hay "thiếu quyền" bịa ra để làm vui mắt.
+Cái gì iOS cho phép thì app chạy, cái gì iOS chặn thì app ghi rõ là bị chặn, kèm lý do.
+
+---
+
+## 1. Bản này có gì
+
+| Khu vực | Nội dung |
+|---|---|
+| **Tổng quan** | Công tắc chính, trạng thái thật, nhịp tim của payload (nếu có), nút bật/tắt |
+| **Aim Core** | Tâm ngắm: FOV, độ mượt, dự đoán, khoảng cách, bộ phận, ưu tiên mục tiêu |
+| **ESP / Radar** | Khung, đường chỉ, tên, máu, khoảng cách, radar |
+| **Patch 3105** | Xem / áp dụng / hoàn tác gói `.3105` (đúng định dạng của bản gốc) |
+| **Tệp của tôi** | Chọn tệp bằng **Files** (UIDocumentPicker), lưu trong thư mục riêng, xoá, chia sẻ |
+| **Hệ thống** | Máy gì, iOS nào, sandbox, task_for_pid, kernel RW, container game — đo thật |
+| **Hướng dẫn** | Cách dùng và giới hạn thật của từng phần |
+
+Điểm quan trọng theo đúng yêu cầu của bạn:
+
+- **Nút ON/OFF đúng trạng thái**: bật là bật thật, tắt là tắt thật, trạng thái được lưu lại.
+- **Không báo thiếu quyền giả, không báo kết nối thành công giả**: mọi dòng trạng thái lấy từ lần đo thật.
+- **Tự nhận diện phiên bản iOS + thiết bị**: tên máy (iPhone XS, 11, 13 Pro Max…), chip, iOS, màn hình.
+- **Tự kiểm tra Free Fire / FF MAX / FF SG**: hỏi iOS qua `LSApplicationWorkspace`, có hiệu chuẩn
+  (nếu API không nhận ra chính app này thì app sẽ báo "KHÔNG XÁC ĐỊNH" chứ không đoán bừa).
+- **Nhẹ máy, giảm hao pin**: xem mục 4.
+- **Dùng Files để chọn và quản lý tệp**: xem mục 5.
+- **Không phụ thuộc jailbreak**: app chạy được trên máy thường (iOS 15+); phần can thiệp vào game
+  thì tuỳ máy có cấp quyền hay không, và app nói thẳng điều đó.
+
+---
+
+## 2. Cái gì thật, cái gì không thật (đọc kỹ mục này)
+
+App **không** mang exploit bên trong và **không** giả vờ có.
+
+| Tính năng | Trạng thái |
+|---|---|
+| Giao diện, menu, cấu hình, lưu/khôi phục cài đặt | ✅ chạy thật trên mọi máy iOS 15+ |
+| Nhận diện thiết bị / iOS | ✅ thật |
+| Kiểm tra FF / FF MAX đã cài | ✅ thật (qua LSApplicationWorkspace, có hiệu chuẩn) |
+| Chọn & quản lý tệp bằng Files | ✅ thật |
+| Áp dụng / hoàn tác gói `.3105` | ⚠️ chỉ khi app mở được container của game |
+| Ghi cấu hình vào container game để payload đọc | ⚠️ chỉ khi mở được container **và** có payload đang chạy |
+| Aimlock / ESP thật trong game | ⛔ cần kernel RW hoặc một cơ chế inject mà iOS không cấp cho app thường |
+| Vượt sandbox bằng mẹo (entitlement) | ⛔ máy thường (Sideloadly/AltStore) không cấp; app sẽ báo "CHƯA TRUY CẬP ĐƯỢC" |
+
+Nói gọn: **vỏ app + quản lý + đo đạc là thật 100%; phần can thiệp vào game phụ thuộc máy bạn**.
+Nếu máy bạn đã có môi trường đủ quyền (TrollStore / jailbreak / device có kernel exploit phù hợp),
+app tự nhận ra và bật được. Nếu không, app để công tắc ở OFF và ghi rõ lý do — đúng như bạn yêu cầu.
+
+---
+
+## 3. Build ra IPA
+
+Có 2 cách, chọn 1.
+
+### Cách A — Máy Mac có Xcode
+
+```bash
+cd PEDINHIOS-AIMLOCK-v2
+./build_ipa.sh     # dùng XcodeGen: project luôn khớp project.yml, ra AimlockPedinhios-unsigned.ipa
+# hoặc
+./build-ipa.sh     # dùng project có sẵn trong repo, ra build/PEDINHIOS-AIMLOCK-v2.ipa
+```
+
+Cả hai đều build bằng `xcodebuild` rồi đóng gói `Payload/` thành `.ipa` chưa ký.
+
+Nếu muốn tự sinh lại project sau khi thêm file mới:
+
+```bash
+brew install xcodegen
+xcodegen generate
+```
+
+### Phần chạy trong game (tuỳ chọn, chỉ máy có môi trường đặc biệt)
+
+Thư mục `Tweak/` là payload mẫu (Theos) đọc cấu hình ở
+`<container game>/Documents/Pedinhios/aimlock.json` — trùng đúng đường dẫn app ghi ra.
+
+```bash
+cd Tweak
+make clean && make package DEBUG=0     # cần THEOS
+```
+
+Cài bằng TrollFools (inject .dylib) hoặc Theos. **Lưu ý:** đây chỉ là khung chờ offset;
+chưa có bảng offset của phiên bản FF cụ thể thì chưa khoá được tâm — app cũng không hứa điều đó.
+
+### Cách B — Không có Mac: build trên GitHub Actions
+
+1. Tạo repo mới, đẩy toàn bộ thư mục này lên.
+2. Vào tab **Actions** → chọn workflow **Build Aimlock Pedinhios IPA** → **Run workflow**.
+3. Đợi ~10 phút, tải artifact `AimlockPedinhios-unsigned-IPA` (bên trong là file `.ipa`).
+
+File cấu hình đã có sẵn: `.github/workflows/build.yml` (dùng Xcode 16.4 + XcodeGen,
+tự đóng gói `Payload/` và ký ad-hoc).
+
+### Cài lên máy
+
+- **Sideloadly / AltStore**: kéo file `.ipa` vào, đăng nhập Apple ID, cài. (Bản cài kiểu này
+  **không** có các quyền đặc biệt → app sẽ báo chưa truy cập được container game, đó là thật.)
+- **TrollStore / jailbreak**: cài như app bình thường, entitlement đi kèm có thể được cấp →
+  app tự đo lại và bật phần container/patch.
+
+Lưu ý: file `.ipa` xuất ra là **chưa ký**, cần ký bằng công cụ trên mới cài được.
+
+---
+
+## 4. Vì sao nhẹ pin
+
+- Không có vòng lặp chạy nền. App rời màn hình (`.background`/`.inactive`) là **dừng toàn bộ timer**.
+- Nhịp cập nhật tự giãn theo trạng thái máy: máy nóng / pin yếu / chế độ tiết kiệm pin → 5 giây/lần
+  (bình thường 2 giây), và chỉ đọc đúng những gì cần.
+- Không polling container game khi đang tắt; chỉ đọc khi bật hoặc khi bạn bấm đo lại.
+- Hiệu ứng neon (thở, glow, animation) tự tắt khi bật Low Power Mode hoặc khi máy quá nóng.
+- Không có network, không analytics, không thư viện ngoài.
+
+---
+
+## 5. Tệp: chọn và quản lý bằng Files
+
+- Nút **CHỌN TỆP** mở đúng hộp chọn tệp của iOS (Files/iCloud/Drive…).
+- Tệp được **sao chép vào thư mục riêng của app**, không sửa file gốc của bạn.
+- Đuôi được nhận: `3105`, `json`, `zip`, `bin`, `txt`, `plist`, `dat`. Đuôi khác bị từ chối và có thông báo.
+- Mỗi tệp: xem dung lượng, ngày, chia sẻ ra ngoài (AirDrop/Files), xoá. Có nút xoá hết.
+- Bật `UIFileSharingEnabled` nên bạn cũng thấy thư mục app trong Files → “Trên iPhone → PEDINHIOS AIMLOCK”.
+
+---
+
+## 6. Bản đồ mã nguồn (muốn sửa chỗ nào thì vào đó)
+
+```
+Sources/
+  App.swift              vòng đời app, dừng/tiếp tục theo foreground
+  Theme.swift            bảng màu Neon + hiệu ứng glow
+  Components.swift       công tắc, thẻ, slider, pill trạng thái
+  DashboardView.swift    màn Tổng quan + sheet Thông tin
+  Views/
+    RootView.swift       khung + menu trượt
+    Chrome.swift         DrawerMenu, nút, hàng thông số
+    AimView.swift        cấu hình tâm ngắm
+    VisualView.swift     ESP / Radar
+    PatchView.swift      gói 3105: áp dụng / hoàn tác
+    FilesView.swift      UIDocumentPicker + quản lý tệp
+    SystemView.swift     ma trận quyền thật + tình trạng pin
+    GuideView.swift      hướng dẫn trong app
+  Engine/
+    DeviceProfile.swift  tên máy, iOS, chip, màn hình
+    CapabilityProbe.swift đo sandbox / task_for_pid / kernel / app đã cài
+    ContainerAccess.swift đường dẫn container thật của game
+    Patch3105.swift      đọc/ghi gói .3105, sao lưu, áp dụng, hoàn tác
+    FileVault.swift      thư mục tệp của app
+    PowerGuard.swift     pin, nhiệt, low power → nhịp cập nhật
+    AimEngine.swift      trạng thái trung tâm + ghi cấu hình cho payload
+    EngineBridge.swift   ghi/đọc JSON, kiểm tra SHA-256
+    ObjCProbe.m          cầu nối LSApplicationWorkspace
+```
+
+Muốn đổi tốc độ nhịp: `AimEngine.desiredInterval`.
+Muốn đổi danh sách đuôi tệp: `FileVault.allowedExtensions`.
+Muốn đổi bundle id game: `ContainerAccess.targets`.
+
+---
+
+## 7. Ghi chú
+
+- App chỉ dành cho máy của bạn; không có cơ chế tự cập nhật, không gọi mạng.
+- iOS 17–18 chặn mạnh hơn 15–16. Trên iOS 17+ khả năng mở container game gần như bằng 0
+  nếu máy không có môi trường đặc biệt — app sẽ hiện đúng như vậy, không giả vờ.
+- Nếu build báo lỗi ký (code signing), kiểm tra lại: mặc định project đã tắt ký
+  (`CODE_SIGNING_ALLOWED = NO`), phần ký do công cụ sideload làm.
