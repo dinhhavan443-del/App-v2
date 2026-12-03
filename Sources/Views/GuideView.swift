@@ -82,6 +82,15 @@ struct GuideView: View {
                         }
                     }
 
+                    NeonCard(title: "KERNEL / OFFSET THẬT", subtitle: "Lấy từ IPA bạn đã gửi", icon: "memorychip", accent: Neon.magenta) {
+                        VStack(alignment: .leading, spacing: 7) {
+                            InlineNote(text: "Mục KERNEL / OFFSET chứa danh mục offset that lấy ra từ libxpf.dylib trong IPA bạn gửi: 79 khoá, chia 55 symbol / 10 gadget / 7 constant / 7 struct, kèm 22 hàm resolver.", icon: "checkmark.seal", tint: Neon.ok)
+                            InlineNote(text: "Trong IPA không có sẵn bảng số cố định: libxpf giải mã offset lúc chạy từ kernelcache của đúng build. Vì vậy app không bịa số - build nào chưa có số thì ghi rõ CHƯA CÓ OFFSET.")
+                            InlineNote(text: "Muốn ra địa chỉ chạy được trên iOS 18.7.10: chọn kernelcache cua đúng máy ở mục đó. App tự bóc Mach-O (LC_SEGMENT_64 + __TEXT_EXEC), trừ slide KASLR rồi ghép với khoá trong bảng.")
+                            InlineNote(text: "Kernelcache nén kiểu mới thì app báo không bóc được và gợi ý bản chưa nén, không giả vờ đã đọc.", icon: "exclamationmark.triangle", tint: Neon.warn)
+                        }
+                    }
+
                     NeonCard(title: "TRẠNG THÁI HIỆN TẠI", subtitle: "Đọc từ máy", icon: "dot.radiowaves.left.and.right") {
                         VStack(spacing: 8) {
                             KeyValueRow(key: "AIMLOCK", value: engine.armed ? "ĐANG BẬT" : "ĐANG TẮT",

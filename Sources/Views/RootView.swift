@@ -54,6 +54,9 @@ struct RootView: View {
             PatchView(onMenu: { toggleMenu(true) })
         case .files:
             FilesView(onMenu: { toggleMenu(true) })
+        case .kernel:
+            KernelView(onMenu: { toggleMenu(true) })
+                .environmentObject(OffsetCore.shared)
         case .system:
             SystemView(onMenu: { toggleMenu(true) })
         case .guide:
