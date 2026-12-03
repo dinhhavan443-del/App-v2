@@ -31,6 +31,11 @@
 		68B4CD623368DC159E2E933D /* Goc_FFTH.3105 in Resources */ = {isa = PBXBuildFile; fileRef = 3F51E1B394160B9D694C3C69 /* Goc_FFTH.3105 */; };
 		01CE26CD5C3ED6C77626C37B /* NECK_FFM.3105 in Resources */ = {isa = PBXBuildFile; fileRef = E8AE78E655B2C2B187FAF65E /* NECK_FFM.3105 */; };
 		FCF848E5FDB5EB5C6616AB92 /* Neck_FFTH.3105 in Resources */ = {isa = PBXBuildFile; fileRef = 778FBB2A36A3D69955B8D7C9 /* Neck_FFTH.3105 */; };
+		A1B2C3D4E5F6000000000006 /* KernelImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000001 /* KernelImage.swift */; };
+		A1B2C3D4E5F6000000000007 /* OffsetCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000002 /* OffsetCore.swift */; };
+		A1B2C3D4E5F6000000000008 /* KernelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000003 /* KernelView.swift */; };
+		A1B2C3D4E5F6000000000012 /* PowerGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000011 /* PowerGuard.swift */; };
+		A1B2C3D4E5F6000000000009 /* offset-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000004 /* offset-manifest.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -62,6 +67,11 @@
 		E8AE78E655B2C2B187FAF65E /* NECK_FFM.3105 */ = {isa = PBXFileReference; lastKnownFileType = file; path = NECK_FFM.3105; sourceTree = "<group>"; };
 		778FBB2A36A3D69955B8D7C9 /* Neck_FFTH.3105 */ = {isa = PBXFileReference; lastKnownFileType = file; path = Neck_FFTH.3105; sourceTree = "<group>"; };
 		A382B57F5EAF9752DD59B4CC /* AimlockPedinhios.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AimlockPedinhios.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D4E5F6000000000001 /* KernelImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KernelImage.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000002 /* OffsetCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OffsetCore.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000011 /* PowerGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerGuard.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000003 /* KernelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KernelView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000004 /* offset-manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "offset-manifest.json"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -115,6 +125,9 @@
 				A456D4C651808033D0477E21 /* EngineBridge.swift */,
 				1AB283EC0503DBB9E2DCF0A2 /* FileVault.swift */,
 				8D652752F4F9798B10341B73 /* Patch3105.swift */,
+				A1B2C3D4E5F6000000000001 /* KernelImage.swift */,
+				A1B2C3D4E5F6000000000002 /* OffsetCore.swift */,
+				A1B2C3D4E5F6000000000011 /* PowerGuard.swift */,
 				CAF95869C5C79CA42EB8FA92 /* ObjCProbe.m */,
 				31D98905F931D6C4903C48A6 /* Pedinhios-Bridging-Header.h */,
 			);
@@ -129,6 +142,7 @@
 				4A3F362EA566B6567EA3C644 /* FilesView.swift */,
 				4A4A64D89148CA705862AC96 /* GuideView.swift */,
 				DC13C8AAE4445EAA3EADC2FC /* PatchView.swift */,
+				A1B2C3D4E5F6000000000003 /* KernelView.swift */,
 				109CDE67E6F1CAE2B62861F7 /* RootView.swift */,
 				3E655A5F22624358C74C5B59 /* SystemView.swift */,
 				5E09F21008599E7D9C93936B /* VisualView.swift */,
@@ -142,6 +156,7 @@
 				C62834465A9C1848A409C5E6 /* Info.plist */,
 				CF8BD4450EBE25EEFEA53832 /* AimlockPedinhios.entitlements */,
 				CF300209362850FD927C3CB3 /* Patches */,
+				A1B2C3D4E5F6000000000005 /* Offsets */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -155,6 +170,14 @@
 				778FBB2A36A3D69955B8D7C9 /* Neck_FFTH.3105 */,
 			);
 			path = Patches;
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F6000000000005 /* Offsets */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F6000000000004 /* offset-manifest.json */,
+			);
+			path = Offsets;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -218,6 +241,7 @@
 				68B4CD623368DC159E2E933D /* Goc_FFTH.3105 in Resources */,
 				01CE26CD5C3ED6C77626C37B /* NECK_FFM.3105 in Resources */,
 				FCF848E5FDB5EB5C6616AB92 /* Neck_FFTH.3105 in Resources */,
+				A1B2C3D4E5F6000000000009 /* offset-manifest.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -248,6 +272,10 @@
 				7F7A58C364E945590B3F359C /* SystemView.swift in Sources */,
 				78779BDA265F6A07FE07C914 /* VisualView.swift in Sources */,
 				19D72C22E37F5A4505B4D8AC /* ObjCProbe.m in Sources */,
+A1B2C3D4E5F6000000000006 /* KernelImage.swift in Sources */,
+				A1B2C3D4E5F6000000000007 /* OffsetCore.swift in Sources */,
+				A1B2C3D4E5F6000000000008 /* KernelView.swift in Sources */,
+				A1B2C3D4E5F6000000000012 /* PowerGuard.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -314,8 +342,8 @@
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_ENTITLEMENTS = "Sources/Resources/AimlockPedinhios.entitlements";
-				CURRENT_PROJECT_VERSION = "3";
-				MARKETING_VERSION = "2.0.0";
+				CURRENT_PROJECT_VERSION = "4";
+				MARKETING_VERSION = "2.1.0";
 				ENABLE_BITCODE = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Sources/Resources/Info.plist";
@@ -341,8 +369,8 @@
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_ENTITLEMENTS = "Sources/Resources/AimlockPedinhios.entitlements";
-				CURRENT_PROJECT_VERSION = "3";
-				MARKETING_VERSION = "2.0.0";
+				CURRENT_PROJECT_VERSION = "4";
+				MARKETING_VERSION = "2.1.0";
 				ENABLE_BITCODE = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Sources/Resources/Info.plist";
