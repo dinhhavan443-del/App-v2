@@ -121,6 +121,22 @@ final class AimEngine: ObservableObject {
         } else if !bridgeAlive {
             out.append("Payload trong \(targetName) chưa gửi heartbeat")
         }
+
+        // Bảng offset thật: không có bảng khớp build thì không có gì để payload dùng.
+        let offsets = OffsetCore.shared
+        if let table = offsets.activeTable {
+            let cov = offsets.coverage(of: table)
+            if !cov.isComplete {
+                out.append("Bảng offset build \(table.build) còn thiếu \(cov.total - cov.filled) mục")
+            }
+        } else {
+            out.append("Chưa có bảng offset khớp build \(offsets.build.build) — mở Kernel/Offset để nạp")
+        }
+
+        // Quyền ghi vào tiến trình game là điều kiện thật, không phải lời tuyên bố.
+        if !offsets.privileges.kernelRW {
+            out.append("Máy chưa có primitive kernel R/W trên iOS \(offsets.build.ios)")
+        }
         return out
     }
 
@@ -236,6 +252,13 @@ final class AimEngine: ObservableObject {
             lastPush = Date()
         } catch {
             lastMessage = "Không ghi được cấu hình: \(error.localizedDescription)"
+        }
+
+        // Ghi kèm offsets.json (chỉ khi có bảng khớp). Không khớp thì bỏ qua và
+        // để nguyên trạng thái thật của máy, không tạo tệp rỗng đánh lừa payload.
+        let (wrote, note) = OffsetCore.shared.writeToContainer(container: container)
+        if wrote {
+            lastMessage = note
         }
         saveSettings()
     }
