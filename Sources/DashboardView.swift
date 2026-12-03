@@ -84,7 +84,9 @@ struct DashboardView: View {
                 KeyValueRow(key: "Heartbeat cuối", value: engine.heartbeatText)
                 KeyValueRow(key: "Đẩy cấu hình", value: engine.pushText)
                 KeyValueRow(key: "Thiết bị", value: DeviceProfile.marketingName)
-                KeyValueRow(key: "iOS", value: DeviceProfile.iosVersion)
+                KeyValueRow(key: "iOS", value: "\(DeviceProfile.iosVersion) · build \(OffsetCore.shared.build.build)")
+                KeyValueRow(key: "Kernel offset", value: OffsetCore.shared.statusShort,
+                            accent: OffsetCore.shared.activeTable == nil ? Neon.warn : Neon.cyan)
                 KeyValueRow(key: "Chip", value: DeviceProfile.chipFamily)
                 KeyValueRow(key: "Pin", value: "\(power.batteryText) · \(power.charging ? "đang sạc" : "dùng pin")",
                             accent: power.batteryPercent >= 0 && power.batteryPercent <= 20 && !power.charging ? Neon.warn : Neon.text)
@@ -280,7 +282,9 @@ struct InfoSheet: View {
                         VStack(spacing: 8) {
                             KeyValueRow(key: "Model", value: DeviceProfile.marketingName)
                             KeyValueRow(key: "Mã máy", value: DeviceProfile.machine)
-                            KeyValueRow(key: "iOS", value: DeviceProfile.iosVersion)
+                            KeyValueRow(key: "iOS", value: "\(DeviceProfile.iosVersion) · build \(OffsetCore.shared.build.build)")
+                KeyValueRow(key: "Kernel offset", value: OffsetCore.shared.statusShort,
+                            accent: OffsetCore.shared.activeTable == nil ? Neon.warn : Neon.cyan)
                             KeyValueRow(key: "Màn hình", value: "\(DeviceProfile.screenPoints) pt · \(DeviceProfile.screenScale)")
                             KeyValueRow(key: "Tương thích", value: DeviceProfile.meetsMinimumOS ? "iOS 15+" : "cần iOS 15 trở lên",
                                         accent: DeviceProfile.meetsMinimumOS ? Neon.ok : Neon.warn)
