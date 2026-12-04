@@ -37,6 +37,7 @@ struct KernelView: View {
                     analyzeCard
                     tablesCard
                     privilegeCard
+                    libraryCard
                     truthCard
                 }
                 .padding(.horizontal, 14)
@@ -338,7 +339,30 @@ struct KernelView: View {
         }
     }
 
-    // MARK: 6. Nói thật
+    // MARK: 6. Kiểm tra thư viện trong app
+
+    private var libraryCard: some View {
+        let libraries = KernelLibraryProbe.inspect()
+        return NeonCard(title: "THƯ VIỆN KERNEL TRONG APP",
+                        subtitle: "Chỉ kiểm tra tệp đã đóng gói · không tự nạp mã",
+                        icon: "shippingbox",
+                        accent: Neon.cyan) {
+            VStack(alignment: .leading, spacing: 5) {
+                ForEach(libraries) { library in
+                    CapRow(title: library.name,
+                           value: library.stateText,
+                           level: library.url == nil ? .warn : (library.isReadable ? .ok : .bad),
+                           note: library.detail)
+                }
+                Text("Có tệp không đồng nghĩa có Kernel R/W. Muốn xác nhận tương thích cần kiểm tra kiến trúc, chữ ký, dependency và kết quả chạy trên thiết bị; màn hình này không nạp dylib.")
+                    .font(.system(size: 10, weight: .regular, design: .rounded))
+                    .foregroundColor(Neon.textDim)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    // MARK: 7. Nói thật
 
     private var truthCard: some View {
         NeonCard(title: "PHẦN NÀY THẬT ĐẾN ĐÂU",
