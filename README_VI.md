@@ -1,4 +1,4 @@
-# PEDINHIOS AIMLOCK v2.0.0 — Universal iOS (15 → 18.x)
+# PEDINHIOS AIMLOCK v2.2.0 — Universal iOS (15 → 18.x)
 
 Bản này được làm lại từ giao diện bạn gửi, giữ nguyên phong cách **Cyber Neon Pedinhios**,
 nhưng đổi hẳn nguyên tắc hoạt động: **app chỉ báo trạng thái thật**.
@@ -198,3 +198,50 @@ Menu có thêm mục **KERNEL / OFFSET**, lấy dữ liệu từ chính IPA bạ
 
 Lưu ý thật: bảng offset chỉ trả lời "địa chỉ ở đâu". Nó **không** thay cho exploit kernel —
 máy thường iOS 17–18 vẫn không đọc/ghi kernel được và app hiện đúng như vậy.
+
+---
+
+## 6. IPA LAB — chỗ này mới là "patch thật" (bản 2.2.0)
+
+Đây là phần trả lời đúng câu bạn hỏi: *"phải tìm payload / tìm document của app rồi patch vào đó"*.
+
+**Trong máy bạn không có "payload" nào để tìm cả.** Payload (dylib) nằm **trong gói .ipa của game**,
+không nằm trong thư mục dữ liệu, và iOS không cho app này đọc/ghi thư mục của app khác.
+Vì vậy bản 2.2.0 thêm màn **IPA LAB** — nơi sửa được gói thật, thay vì đi tìm đường dẫn không tồn tại:
+
+| Việc | Cách làm trong app |
+|---|---|
+| Mở gói | Menu → **IPA LAB** → *Chọn IPA* (Files). App đọc bảng mục lục ZIP (EOCD/ZIP64) |
+| Xem cấu trúc | Danh sách mục: `Payload/`, `Frameworks/`, `Assets.car`, `Info.plist` + kích thước thật |
+| Xem chỗ nhúng payload | Đọc `LC_LOAD_DYLIB` trong Mach-O thật → liệt kê dylib đang được nạp |
+| Xem trước khi sửa | Hiện chuỗi quen thuộc (`ContentCache`, `Compulsory`, `.3105`, `Documents/`, `assets/`) |
+| Sửa byte | Nhập `tìm` / `thay` dạng HEX hoặc UTF-8. **Sửa tại chỗ khi cùng độ dài** (nhanh, không tốn RAM), khác độ dài thì dựng lại tệp |
+| Nhúng dylib | Chọn tệp `.dylib` → app chèn `LC_LOAD_DYLIB` vào **từng kiến trúc arm64** trong gói, tự nới header nếu thiếu chỗ (fat binary xử lý riêng từng slice) |
+| Xuất | *Xuất IPA* → ghi lại ZIP mới + chép tệp dylib vào `Payload/xxx.app/Frameworks/` |
+
+Ràng buộc có thật, app ghi rõ chứ không giấu:
+
+- Sửa **độ dài khác nhau** vào Mach-O sẽ **làm hỏng chữ ký của game** — gói xuất ra vẫn ký lại được
+  (Sideloadly / ESign / TrollStore) nhưng game có tự chạy hay không thì do game quyết.
+- Máy bạn là **iPhone XS, iOS 16.7.16 (20H392)**: TrollStore **không** hỗ trợ build này,
+  và A12 không nằm trong nhóm checkm8 nên cũng không có jailbreak. Nghĩa là:
+  **trên đúng máy này, không có đường nào cho một app đọc/ghi thẳng vào Free Fire.**
+  App báo "KHÔNG MỞ ĐƯỢC" là báo đúng, không phải app lỗi.
+- **Không ai bảo đảm được 100%** cho một build mới: ngoài việc inject, game còn kiểm tra chữ ký,
+  kiểm tra độ dài tệp, và anti-cheat phía máy chủ. App làm phần nó làm được (sửa gói thật, đúng cấu trúc),
+  và nói thẳng phần còn lại phụ thuộc máy + đúng offset của build.
+- Tệp lớn: app đọc trong RAM, gói > ~400MB sẽ báo "quá lớn" và bảo dùng `tools/` trên máy tính
+  thay vì làm treo máy.
+
+---
+
+## 7. Muốn phần trong game chạy thật thì cần gì
+
+1. **Đúng máy cho phép** — TrollStore (iOS 14.0 → 16.6.1, 16.7 RC 20H18, 17.0) hoặc jailbreak. Không có thì dừng ở đây.
+2. **Payload dylib viết đúng build FF của bạn** — `Tweak/` trong gói là khung thật (hook + cầu nối),
+   nhưng mỗi build FF có địa chỉ hàm khác nhau, phải lấy offset bằng màn **KERNEL / OFFSET**
+   (nhập kernelcache đúng máy) hoặc mang bảng của đúng build đó.
+3. **Inject**: trên máy có TrollStore → bỏ dylib vào `Payload/FF.app/Frameworks` + `LC_LOAD_DYLIB`
+   (đúng phần IPA LAB làm), rồi cài lại bằng TrollStore; hoặc dùng tweak loader sẵn có của máy đó.
+
+Thiếu bước 2 thì mọi thứ phía trước chỉ là khung — app sẽ **không** giả vờ là đã hack được.

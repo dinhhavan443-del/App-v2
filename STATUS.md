@@ -1,6 +1,6 @@
 # STATUS
 
-## Phiên bản hiện tại: 2.0.0 (build 3)
+## Phiên bản hiện tại: 2.2.0 (build 5)
 
 ### Đã làm trong bản này
 - Viết lại toàn bộ giao diện theo hướng **menu trượt + 7 màn hình** (Tổng quan, Aim Core, ESP/Radar, Patch 3105, Tệp của tôi, Hệ thống, Hướng dẫn), giữ bảng màu Cyber Neon Pedinhios.
@@ -66,3 +66,27 @@
   App bóc được bản chưa nén; bản nén kiểu mới sẽ báo không bóc được.
 - Chưa build thử bằng Xcode ở đây (môi trường không có Xcode). Đã kiểm: cú pháp Swift (parser),
   pbxproj hợp lệ, khớp tên API giữa engine ↔ view ↔ project.
+
+---
+
+## v2.2.0 (build 5) — IPA LAB
+
+### Đã thêm
+- `Sources/Engine/ZipKit.swift`: đọc/ghi ZIP thật (EOCD, ZIP64, central directory, deflate qua zlib `-lz`,
+  lưu trực tiếp và deflate-chép được), `readStoredRange` để đọc phần đầu tệp lớn không cần giải nén.
+- `Sources/Engine/MachO.swift`: đọc Mach-O thật (thin + fat, 32/64 bit), `LC_SEGMENT_64`, `LC_SYMTAB`,
+  `LC_LOAD_DYLIB`; chèn dylib bằng cách nới header (`__TEXT` grow, dời `__TEXT_EXEC`) hoặc thêm
+  `LC_LOAD_DYLIB` vào chỗ trống header nếu đủ; sửa từng slice arm64 trong fat.
+- `Sources/Engine/IPALab.swift`: mở gói (bản sao trong Documents, không sửa bản gốc), phân tích
+  payload/frameworks/executable, dò chuỗi quen thuộc, sửa byte (tại chỗ khi cùng độ dài),
+  nhúng dylib, xuất `.ipa` chưa ký, ghi lịch sử và trạng thái thật.
+- `Sources/Views/LabView.swift`: màn IPA LAB (menu 9 mục): chọn IPA, thông tin gói, danh sách payload,
+  sửa byte, nhúng dylib, xuất gói, phần giới hạn nói thật.
+- `project.yml` / `Info.plist`: 2.2.0, build 5, `OTHER_LDFLAGS: -lz`.
+
+### Đã kiểm / chưa kiểm
+- Đã kiểm: cân bằng ngoặc cả 29 tệp Swift, `project.pbxproj` cân bằng + không trùng ID + 4 tệp mới
+  đã nằm trong Sources phase, khớp tên API giữa engine ↔ view.
+- **Chưa build bằng Xcode** (máy này không có Xcode/Swift compiler) — đây là hạn chế thật, không phải
+  "đã build thành công". Workflow GitHub Actions trong `.github/workflows/build.yml` sẽ build ra `.ipa` chưa ký.
+- Chưa chạy thử IPA LAB trên máy thật; phần ZIP/Mach-O viết theo spec, cần một lần chạy thật để chắc.
