@@ -9,6 +9,31 @@
 import Foundation
 import Combine
 
+struct BundledAppFile: Identifiable, Hashable {
+    let url: URL
+    let relativePath: String
+    let size: Int64
+    let isDirectory: Bool
+
+    var id: String { relativePath }
+    var name: String { url.lastPathComponent }
+    var ext: String { url.pathExtension.lowercased() }
+
+    var sizeText: String {
+        isDirectory ? "Thư mục" : ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
+    }
+
+    var kindText: String {
+        if isDirectory { return "Thư mục" }
+        if ext == "dylib" { return "Thư viện động · DYLIB" }
+        if ext == "3105" { return "Gói PATCH 3105" }
+        if ext == "json" { return "Dữ liệu JSON" }
+        if ext == "plist" { return "Property List" }
+        if ext == "framework" { return "Framework" }
+        return ext.isEmpty ? "Tệp ứng dụng" : ext.uppercased()
+    }
+}
+
 struct VaultFile: Identifiable, Hashable {
     let path: String
     let name: String
@@ -41,6 +66,8 @@ final class FileVault: ObservableObject {
     static let allowedExtensions: Set<String> = ["3105", "json", "zip", "bin", "txt", "plist", "dat"]
 
     @Published private(set) var files: [VaultFile] = []
+    @Published private(set) var bundledFiles: [BundledAppFile] = []
+    @Published private(set) var bundleScanMessage: String = "Chưa quét gói ứng dụng."
     @Published private(set) var lastMessage: String = ""
     @Published private(set) var appStorageWritable: Bool = false
     @Published private(set) var documentAccessMessage: String = "Chưa chọn tài liệu từ Files."
@@ -54,9 +81,60 @@ final class FileVault: ObservableObject {
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         refreshAccessStatus()
         reload()
+        scanAppBundle()
     }
 
     var patchFiles: [VaultFile] { files.filter { $0.isPatch } }
+
+    /// Quét các tài nguyên được đóng gói bên trong chính ứng dụng đã cài.
+    /// Đây là vùng chỉ đọc; không truy cập container của ứng dụng khác.
+    func scanAppBundle() {
+        let bundleURL = Bundle.main.bundleURL.standardizedFileURL
+        let fm = FileManager.default
+        let keys: [URLResourceKey] = [.isRegularFileKey, .isDirectoryKey, .fileSizeKey]
+        guard let enumerator = fm.enumerator(
+            at: bundleURL,
+            includingPropertiesForKeys: keys,
+            options: [.skipsHiddenFiles],
+            errorHandler: { _, _ in true }
+        ) else {
+            bundledFiles = []
+            bundleScanMessage = "iOS không cho phép liệt kê gói ứng dụng."
+            return
+        }
+
+        var found: [BundledAppFile] = []
+        for case let url as URL in enumerator {
+            let pathParts = url.pathComponents
+            if pathParts.contains("_CodeSignature") {
+                enumerator.skipDescendants()
+                continue
+            }
+
+            let values = try? url.resourceValues(forKeys: Set(keys))
+            let isDirectory = values?.isDirectory ?? false
+            let isRegularFile = values?.isRegularFile ?? false
+            guard isDirectory || isRegularFile else { continue }
+
+            let relative = String(url.path.dropFirst(bundleURL.path.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            guard !relative.isEmpty else { continue }
+
+            found.append(BundledAppFile(
+                url: url,
+                relativePath: relative,
+                size: Int64(values?.fileSize ?? 0),
+                isDirectory: isDirectory
+            ))
+        }
+
+        bundledFiles = found.sorted {
+            if $0.isDirectory != $1.isDirectory { return !$0.isDirectory }
+            return $0.relativePath.localizedCaseInsensitiveCompare($1.relativePath) == .orderedAscending
+        }
+        let fileCount = found.filter { !$0.isDirectory }.count
+        let total = found.filter { !$0.isDirectory }.reduce(Int64(0)) { $0 + $1.size }
+        bundleScanMessage = "Đã quét gói PEDINHIOS: \(fileCount) tệp · \(ByteCountFormatter.string(fromByteCount: total, countStyle: .file))."
+    }
 
     /// Kiểm tra quyền đọc/ghi trong sandbox riêng của chính ứng dụng.
     /// Không suy diễn quyền truy cập container của ứng dụng khác.
