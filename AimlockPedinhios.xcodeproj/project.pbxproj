@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		8173150C66E50DBD8BC5A279 /* ZipKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76BFD4E026D32CF4497540E3 /* ZipKit.swift */; };
+		AB2578C84374EF4E46D10209 /* MachO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49CD2B2C55A34A830AD95F37 /* MachO.swift */; };
+		BD260C5178E5904501197699 /* IPALab.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6925BC11C7B9C7A86A9D9FB /* IPALab.swift */; };
+		7B743B5CF0CA03D68D3205C4 /* LabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 588F5B00A731D145A79F2360 /* LabView.swift */; };
 		AACAE149AA18402685462134 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBE267B80B85717B75F2F278 /* App.swift */; };
 		58FA0AA9057B0B231DF179C5 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4B0704A40A4260BE8F8743 /* Components.swift */; };
 		5BFE47FCB10D2DE2728E9C9C /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F25C8503441323A1C7B8DD /* DashboardView.swift */; };
@@ -35,10 +39,16 @@
 		A1B2C3D4E5F6000000000007 /* OffsetCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000002 /* OffsetCore.swift */; };
 		A1B2C3D4E5F6000000000008 /* KernelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000003 /* KernelView.swift */; };
 		A1B2C3D4E5F6000000000012 /* PowerGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000011 /* PowerGuard.swift */; };
+		A1B2C3D4E5F6000000000020 /* DataScout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000022 /* DataScout.swift */; };
+		A1B2C3D4E5F6000000000021 /* ScoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000023 /* ScoutView.swift */; };
 		A1B2C3D4E5F6000000000009 /* offset-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000004 /* offset-manifest.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		76BFD4E026D32CF4497540E3 /* ZipKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipKit.swift; sourceTree = "<group>"; };
+		49CD2B2C55A34A830AD95F37 /* MachO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachO.swift; sourceTree = "<group>"; };
+		F6925BC11C7B9C7A86A9D9FB /* IPALab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPALab.swift; sourceTree = "<group>"; };
+		588F5B00A731D145A79F2360 /* LabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabView.swift; sourceTree = "<group>"; };
 		CBE267B80B85717B75F2F278 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		EE4B0704A40A4260BE8F8743 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		50F25C8503441323A1C7B8DD /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
@@ -70,6 +80,8 @@
 		A1B2C3D4E5F6000000000001 /* KernelImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KernelImage.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000002 /* OffsetCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OffsetCore.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000011 /* PowerGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerGuard.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000022 /* DataScout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataScout.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000023 /* ScoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoutView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000003 /* KernelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KernelView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000004 /* offset-manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "offset-manifest.json"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -128,6 +140,10 @@
 				A1B2C3D4E5F6000000000001 /* KernelImage.swift */,
 				A1B2C3D4E5F6000000000002 /* OffsetCore.swift */,
 				A1B2C3D4E5F6000000000011 /* PowerGuard.swift */,
+				A1B2C3D4E5F6000000000022 /* DataScout.swift */,
+				76BFD4E026D32CF4497540E3 /* ZipKit.swift */,
+				49CD2B2C55A34A830AD95F37 /* MachO.swift */,
+				F6925BC11C7B9C7A86A9D9FB /* IPALab.swift */,
 				CAF95869C5C79CA42EB8FA92 /* ObjCProbe.m */,
 				31D98905F931D6C4903C48A6 /* Pedinhios-Bridging-Header.h */,
 			);
@@ -144,7 +160,9 @@
 				DC13C8AAE4445EAA3EADC2FC /* PatchView.swift */,
 				A1B2C3D4E5F6000000000003 /* KernelView.swift */,
 				109CDE67E6F1CAE2B62861F7 /* RootView.swift */,
+				A1B2C3D4E5F6000000000023 /* ScoutView.swift */,
 				3E655A5F22624358C74C5B59 /* SystemView.swift */,
+				588F5B00A731D145A79F2360 /* LabView.swift */,
 				5E09F21008599E7D9C93936B /* VisualView.swift */,
 			);
 			path = Views;
@@ -261,6 +279,10 @@
 				756A4B8E834682D945FF1EC5 /* ContainerAccess.swift in Sources */,
 				194C42BEC001DFB73473412D /* DeviceProfile.swift in Sources */,
 				433D5CFF05AB0E9042E3C55F /* EngineBridge.swift in Sources */,
+				8173150C66E50DBD8BC5A279 /* ZipKit.swift in Sources */,
+				AB2578C84374EF4E46D10209 /* MachO.swift in Sources */,
+				BD260C5178E5904501197699 /* IPALab.swift in Sources */,
+				7B743B5CF0CA03D68D3205C4 /* LabView.swift in Sources */,
 				2EE2D686777D3060B5CB13C4 /* FileVault.swift in Sources */,
 				3F8405C2BA0B17D3605C8AD6 /* Patch3105.swift in Sources */,
 				AA44FF8F06967922A8329F8A /* AimView.swift in Sources */,
@@ -276,6 +298,8 @@ A1B2C3D4E5F6000000000006 /* KernelImage.swift in Sources */,
 				A1B2C3D4E5F6000000000007 /* OffsetCore.swift in Sources */,
 				A1B2C3D4E5F6000000000008 /* KernelView.swift in Sources */,
 				A1B2C3D4E5F6000000000012 /* PowerGuard.swift in Sources */,
+				A1B2C3D4E5F6000000000020 /* DataScout.swift in Sources */,
+				A1B2C3D4E5F6000000000021 /* ScoutView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -342,8 +366,9 @@ A1B2C3D4E5F6000000000006 /* KernelImage.swift in Sources */,
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_ENTITLEMENTS = "Sources/Resources/AimlockPedinhios.entitlements";
-				CURRENT_PROJECT_VERSION = "4";
-				MARKETING_VERSION = "2.1.0";
+				CURRENT_PROJECT_VERSION = "5";
+				MARKETING_VERSION = "2.2.0";
+				OTHER_LDFLAGS = "-lz";
 				ENABLE_BITCODE = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Sources/Resources/Info.plist";
@@ -369,8 +394,9 @@ A1B2C3D4E5F6000000000006 /* KernelImage.swift in Sources */,
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_ENTITLEMENTS = "Sources/Resources/AimlockPedinhios.entitlements";
-				CURRENT_PROJECT_VERSION = "4";
-				MARKETING_VERSION = "2.1.0";
+				CURRENT_PROJECT_VERSION = "5";
+				MARKETING_VERSION = "2.2.0";
+				OTHER_LDFLAGS = "-lz";
 				ENABLE_BITCODE = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Sources/Resources/Info.plist";
