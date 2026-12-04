@@ -93,6 +93,7 @@ jobs:
         run: |
           set -euo pipefail
 
+          set +e
           xcodebuild \
             -project AimlockPedinhios.xcodeproj \
             -scheme AimlockPedinhios \
@@ -100,10 +101,29 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            SWIFT_OPTIMIZATION_LEVEL=-O \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build
+            build 2>&1 | tee build.log
+          BUILD_STATUS=${PIPESTATUS[0]}
+          set -e
+
+          if [ "$BUILD_STATUS" -ne 0 ]; then
+            echo "::error::Xcode build failed (exit $BUILD_STATUS). First compiler errors:"
+            grep -n -B 3 -A 6 -E '(^| )error:|fatal error:' build.log | head -n 160 || true
+            echo "Full build log is available in the uploaded diagnostic artifact."
+            exit "$BUILD_STATUS"
+          fi
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AimlockPedinhios-build-log
+          path: ${{ steps.project.outputs.dir }}/build.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Verify application
         working-directory: ${{ steps.project.outputs.dir }}
