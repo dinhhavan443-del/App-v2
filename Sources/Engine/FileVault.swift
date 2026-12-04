@@ -42,6 +42,9 @@ final class FileVault: ObservableObject {
 
     @Published private(set) var files: [VaultFile] = []
     @Published private(set) var lastMessage: String = ""
+    @Published private(set) var appStorageWritable: Bool = false
+    @Published private(set) var documentAccessMessage: String = "Chưa chọn tài liệu từ Files."
+    @Published private(set) var lastDocumentAccessGranted: Bool? = nil
 
     let root: URL
 
@@ -49,10 +52,25 @@ final class FileVault: ObservableObject {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         root = docs.appendingPathComponent("PEDINHIOS", isDirectory: true)
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        refreshAccessStatus()
         reload()
     }
 
     var patchFiles: [VaultFile] { files.filter { $0.isPatch } }
+
+    /// Kiểm tra quyền đọc/ghi trong sandbox riêng của chính ứng dụng.
+    /// Không suy diễn quyền truy cập container của ứng dụng khác.
+    func refreshAccessStatus() {
+        let probe = root.appendingPathComponent(".pedinhios-access-check-\(UUID().uuidString)")
+        do {
+            try Data("ok".utf8).write(to: probe, options: .atomic)
+            let readable = (try Data(contentsOf: probe)) == Data("ok".utf8)
+            try? FileManager.default.removeItem(at: probe)
+            appStorageWritable = readable
+        } catch {
+            appStorageWritable = false
+        }
+    }
 
     func reload() {
         let fm = FileManager.default
@@ -107,17 +125,24 @@ final class FileVault: ObservableObject {
                     try fm.copyItem(at: url, to: destination)
                 }
                 added += 1
+                lastDocumentAccessGranted = true
+                documentAccessMessage = "iOS cho phép đọc tệp đã chọn: \(url.lastPathComponent). Đã sao chép vào PEDINHIOS."
             } catch {
                 // Thử đọc/ghi dữ liệu trực tiếp nếu copyItem bị chặn.
-                if let data = try? Data(contentsOf: url) {
-                    try? data.write(to: destination, options: .atomic)
+                if let data = try? Data(contentsOf: url),
+                   (try? data.write(to: destination, options: .atomic)) != nil {
                     added += 1
+                    lastDocumentAccessGranted = true
+                    documentAccessMessage = "iOS cho phép đọc tệp đã chọn: \(url.lastPathComponent). Đã sao chép vào PEDINHIOS."
                 } else {
                     rejected.append(url.lastPathComponent)
+                    lastDocumentAccessGranted = false
+                    documentAccessMessage = "Không đọc được tệp \(url.lastPathComponent). Quyền truy cập hoặc nhà cung cấp tài liệu có thể đã hết hạn/từ chối."
                 }
             }
         }
 
+        refreshAccessStatus()
         reload()
 
         if rejected.isEmpty {
