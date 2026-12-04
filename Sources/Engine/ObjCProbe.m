@@ -63,3 +63,104 @@ NSString *PDContainerPath(NSString *bundleID) {
     }
     return nil;
 }
+
+#pragma mark - Dò container đa chiến lược
+
+/// Trả về mảng @{ @"name", @"ok", @"detail", @"path" } cho từng chiến lược.
+/// Không chiến lược nào tự nhận "thành công": chỉ báo đúng cái iOS trả về.
+NSArray<NSDictionary *> *PDContainerProbeAll(NSString *bundleID) {
+    NSMutableArray<NSDictionary *> *out = [NSMutableArray arrayWithCapacity:2];
+
+    // ---- 1. LSApplicationProxy ------------------------------------------------
+    NSString *lsPath = nil;
+    NSString *lsDetail = @"Chưa chạy.";
+    @try {
+        id ws = PDWorkspace();
+        if (!ws) {
+            lsDetail = @"LSApplicationWorkspace không có trên build này.";
+        } else {
+            id proxy = PDProxy(ws, bundleID);
+            if (!proxy) {
+                lsDetail = @"Không lấy được applicationProxy cho bundle id này.";
+            } else {
+                for (NSString *name in @[ @"dataContainerURL", @"containerURL" ]) {
+                    SEL sel = NSSelectorFromString(name);
+                    if (![proxy respondsToSelector:sel]) { continue; }
+                    id value = ((id (*)(id, SEL))objc_msgSend)(proxy, sel);
+                    if ([value isKindOfClass:[NSURL class]]) {
+                        lsPath = [(NSURL *)value path];
+                    } else if ([value isKindOfClass:[NSString class]]) {
+                        lsPath = (NSString *)value;
+                    }
+                    if (lsPath.length > 0) { break; }
+                }
+                lsDetail = lsPath.length > 0
+                    ? @"iOS trả về đường dẫn container."
+                    : @"iOS trả về nil — thiếu entitlement đọc container app khác.";
+            }
+        }
+    } @catch (NSException *e) {
+        lsDetail = [NSString stringWithFormat:@"Lỗi khi gọi proxy: %@", e.reason ?: @"?"];
+    }
+    [out addObject:@{
+        @"name": @"LSApplicationProxy",
+        @"ok": @(lsPath.length > 0),
+        @"detail": lsDetail,
+        @"path": lsPath ?: @""
+    }];
+
+    // ---- 2. MobileContainerManager -------------------------------------------
+    NSString *mcmPath = nil;
+    NSString *mcmDetail = @"Chưa chạy.";
+    @try {
+        Class cls = NSClassFromString(@"MCMAppDataContainer");
+        if (!cls) { cls = NSClassFromString(@"MCMAppContainer"); }
+
+        if (!cls) {
+            mcmDetail = @"Build này không có class MCM trong runtime.";
+        } else {
+            SEL sel4 = NSSelectorFromString(@"containerWithIdentifier:createIfNecessary:existed:error:");
+            SEL sel3 = NSSelectorFromString(@"containerWithIdentifier:createIfNecessary:error:");
+            id container = nil;
+
+            if ([cls respondsToSelector:sel4]) {
+                BOOL existed = NO;
+                NSError *err = nil;
+                container = ((id (*)(id, SEL, id, BOOL, BOOL *, NSError **))objc_msgSend)(
+                    (id)cls, sel4, bundleID, NO, &existed, &err);
+                mcmDetail = container ? @"MCM trả về container."
+                                      : [NSString stringWithFormat:@"MCM trả nil (%@).",
+                                         err.localizedDescription ?: @"không nêu lỗi"];
+            } else if ([cls respondsToSelector:sel3]) {
+                NSError *err = nil;
+                container = ((id (*)(id, SEL, id, BOOL, NSError **))objc_msgSend)(
+                    (id)cls, sel3, bundleID, NO, &err);
+                mcmDetail = container ? @"MCM trả về container."
+                                      : [NSString stringWithFormat:@"MCM trả nil (%@).",
+                                         err.localizedDescription ?: @"không nêu lỗi"];
+            } else {
+                mcmDetail = @"Class MCM không có selector containerWithIdentifier…";
+            }
+
+            if (container) {
+                SEL pathSel = NSSelectorFromString(@"path");
+                if ([container respondsToSelector:pathSel]) {
+                    id value = ((id (*)(id, SEL))objc_msgSend)(container, pathSel);
+                    if ([value isKindOfClass:[NSString class]]) { mcmPath = (NSString *)value; }
+                }
+                mcmDetail = mcmPath.length > 0 ? @"Lấy được container qua MCM."
+                                               : @"Lấy được container nhưng không đọc được path.";
+            }
+        }
+    } @catch (NSException *e) {
+        mcmDetail = [NSString stringWithFormat:@"Lỗi khi gọi MCM: %@", e.reason ?: @"?"];
+    }
+    [out addObject:@{
+        @"name": @"MobileContainerManager",
+        @"ok": @(mcmPath.length > 0),
+        @"detail": mcmDetail,
+        @"path": mcmPath ?: @""
+    }];
+
+    return out;
+}
