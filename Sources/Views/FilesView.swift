@@ -67,6 +67,7 @@ struct FilesView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
+                    accessCard
                     pickCard
                     listCard
                     rulesCard
@@ -85,6 +86,45 @@ struct FilesView: View {
             set: { if $0 == nil { shareItems = nil } }
         )) { payload in
             ShareSheet(items: payload.items)
+        }
+    }
+
+
+    private var accessCard: some View {
+        NeonCard(title: "KIỂM TRA QUYỀN TỆP", subtitle: "Quyền iOS cấp thực tế", icon: "checkmark.shield") {
+            VStack(alignment: .leading, spacing: 9) {
+                HStack(spacing: 8) {
+                    Image(systemName: vault.appStorageWritable ? "checkmark.circle.fill" : "xmark.circle.fill")
+                        .foregroundColor(vault.appStorageWritable ? Neon.ok : Neon.bad)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("BỘ NHỚ RIÊNG PEDINHIOS")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundColor(Neon.text)
+                        Text(vault.appStorageWritable ? "Đọc/ghi được trong sandbox của app." : "Không kiểm tra được quyền đọc/ghi thư mục app.")
+                            .font(.system(size: 10, design: .rounded))
+                            .foregroundColor(Neon.textDim)
+                    }
+                }
+                Divider().background(Color.white.opacity(0.08))
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: vault.lastDocumentAccessGranted == true ? "checkmark.circle.fill" : (vault.lastDocumentAccessGranted == false ? "xmark.circle.fill" : "questionmark.circle.fill"))
+                        .foregroundColor(vault.lastDocumentAccessGranted == true ? Neon.ok : (vault.lastDocumentAccessGranted == false ? Neon.bad : Neon.textDim))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("TỆP DO NGƯỜI DÙNG CHỌN")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundColor(Neon.text)
+                        Text(vault.documentAccessMessage)
+                            .font(.system(size: 10, design: .rounded))
+                            .foregroundColor(Neon.textDim)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Divider().background(Color.white.opacity(0.08))
+                InlineNote(text: "Container riêng của game/ứng dụng khác không được kiểm tra hoặc mở bằng quyền sandbox thông thường của iOS.", icon: "lock.fill", tint: Neon.warn)
+                NeonButton(title: "KIỂM TRA LẠI BỘ NHỚ APP", icon: "arrow.clockwise", tint: Neon.cyan, filled: false) {
+                    vault.refreshAccessStatus()
+                }
+            }
         }
     }
 
