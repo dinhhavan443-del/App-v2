@@ -49,13 +49,18 @@ struct DeviceProfile {
         case 15:     return "A16 Bionic"
         case 16:     return "A17 Pro"
         case 17:     return "A18 / A18 Pro"
+        case 18:     return "A19 / A19 Pro"
         default:     return "Apple Silicon"
         }
     }
 
     /// Máy dùng chip A12 trở lên (arm64e) hay chip cũ (arm64).
     static var isArm64e: Bool {
-        let prefixes = ["iPhone11,", "iPhone12,", "iPhone13,", "iPhone14,", "iPhone15,", "iPhone16,"]
+        // iPhone11,x bắt đầu từ A12 (arm64e); bổ sung các thế hệ mới hơn.
+        // Đây là nhận diện theo mã máy, không phải bằng chứng app có quyền Kernel.
+        let prefixes = ["iPhone11,", "iPhone12,", "iPhone13,", "iPhone14,",
+                        "iPhone15,", "iPhone16,", "iPhone17,", "iPhone18,",
+                        "iPad13,", "iPad14,", "iPad15,", "iPad16,"]
         return prefixes.contains { machine.hasPrefix($0) }
     }
 
