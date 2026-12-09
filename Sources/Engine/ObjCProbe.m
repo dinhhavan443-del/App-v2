@@ -164,3 +164,67 @@ NSArray<NSDictionary *> *PDContainerProbeAll(NSString *bundleID) {
 
     return out;
 }
+
+#pragma mark - Liệt kê toàn bộ app đã cài
+
+/// Trả về một mục cho mỗi app iOS kể cho biết:
+/// @{ @"bundleID", @"name", @"container", @"bundlePath" }
+/// Khi thiếu entitlement, `container` sẽ là @"" — app hiển thị đúng như vậy.
+NSArray<NSDictionary *> *PDEnumerateApps(void) {
+    NSMutableArray<NSDictionary *> *out = [NSMutableArray array];
+
+    @try {
+        id ws = PDWorkspace();
+        if (!ws) { return out; }
+
+        SEL allSel = NSSelectorFromString(@"allInstalledApplications");
+        if (![ws respondsToSelector:allSel]) { return out; }
+
+        id raw = ((id (*)(id, SEL))objc_msgSend)((id)ws, allSel);
+        if (![raw isKindOfClass:[NSArray class]]) { return out; }
+
+        for (id proxy in (NSArray *)raw) {
+            NSString *bid = nil;
+
+            SEL idSel = NSSelectorFromString(@"applicationIdentifier");
+            if ([proxy respondsToSelector:idSel]) {
+                id v = ((id (*)(id, SEL))objc_msgSend)(proxy, idSel);
+                if ([v isKindOfClass:[NSString class]]) { bid = (NSString *)v; }
+            }
+            if (bid.length == 0) { continue; }
+
+            NSString *name = nil;
+            SEL nameSel = NSSelectorFromString(@"localizedName");
+            if ([proxy respondsToSelector:nameSel]) {
+                id v = ((id (*)(id, SEL))objc_msgSend)(proxy, nameSel);
+                if ([v isKindOfClass:[NSString class]]) { name = (NSString *)v; }
+            }
+
+            NSString *container = @"";
+            SEL cSel = NSSelectorFromString(@"dataContainerURL");
+            if ([proxy respondsToSelector:cSel]) {
+                id v = ((id (*)(id, SEL))objc_msgSend)(proxy, cSel);
+                if ([v isKindOfClass:[NSURL class]]) { container = [(NSURL *)v path] ?: @""; }
+                else if ([v isKindOfClass:[NSString class]]) { container = (NSString *)v; }
+            }
+
+            NSString *bundle = @"";
+            SEL bSel = NSSelectorFromString(@"bundleURL");
+            if ([proxy respondsToSelector:bSel]) {
+                id v = ((id (*)(id, SEL))objc_msgSend)(proxy, bSel);
+                if ([v isKindOfClass:[NSURL class]]) { bundle = [(NSURL *)v path] ?: @""; }
+            }
+
+            [out addObject:@{
+                @"bundleID": bid,
+                @"name": name ?: bid,
+                @"container": container,
+                @"bundlePath": bundle
+            }];
+        }
+    } @catch (NSException *e) {
+        // Không ném ra Swift: để Swift biết là "không lấy được", không phải "không có app".
+    }
+
+    return out;
+}

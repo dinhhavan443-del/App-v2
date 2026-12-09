@@ -71,7 +71,7 @@ enum PDCRC {
 enum PDZlib {
 
     /// Giải nén raw deflate (không header zlib/gzip).
-    static func inflateRawDeflate(_ input: Data, expected: Int) -> Data? {
+    static func inflate(_ input: Data, expected: Int) -> Data? {
         if input.isEmpty { return expected == 0 ? Data() : nil }
 
         var out = Data()
@@ -288,7 +288,7 @@ final class ZipArchive {
         if entry.method == 0 { return raw }
         guard entry.method == 8 else { throw PDZipError.unsupportedMethod(entry.method) }
 
-        guard let out = PDZlib.inflateRawDeflate(raw, expected: Int(entry.uncompressedSize)) else {
+        guard let out = PDZlib.inflate(raw, expected: Int(entry.uncompressedSize)) else {
             throw PDZipError.inflateFailed(entry.name)
         }
         return out

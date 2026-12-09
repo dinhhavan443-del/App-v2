@@ -14,4 +14,9 @@ NSString *_Nullable PDContainerPath(NSString *bundleID);
 /// @{ @"name": NSString, @"ok": NSNumber, @"detail": NSString, @"path": NSString }
 NSArray<NSDictionary *> *PDContainerProbeAll(NSString *bundleID);
 
+/// Liệt kê app đã cài. Mỗi phần tử:
+/// @{ @"bundleID": NSString, @"name": NSString, @"container": NSString, @"bundlePath": NSString }
+/// `container` rỗng nghĩa là iOS không cấp quyền đọc container của app đó.
+NSArray<NSDictionary *> *PDEnumerateApps(void);
+
 NS_ASSUME_NONNULL_END

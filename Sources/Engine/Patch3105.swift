@@ -245,12 +245,19 @@ enum PatchApplier {
     /// - Thêm: container thật của app đích, nhưng CHỈ khi iOS thực sự cho truy cập
     ///   (jailbreak / TrollStore + entitlement). Không có quyền thì danh sách chỉ còn Documents,
     ///   và mọi thao tác ghi vào game sẽ bị từ chối thay vì ghi nhầm chỗ.
+    /// Thư mục người dùng tự cấp quyền trong màn Quản lý tệp.
+    /// Chỉ được phép ghi khi người dùng đã chọn tay — không tự thêm đường dẫn nào khác.
+    static var extraRoots: [URL] = []
+
     private static func allowedRoots() -> [URL] {
         var roots: [URL] = [
             FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].standardizedFileURL
         ]
         for path in ContainerAccess.accessibleContainerPaths() {
             roots.append(URL(fileURLWithPath: path, isDirectory: true).standardizedFileURL)
+        }
+        for url in extraRoots {
+            roots.append(url.standardizedFileURL)
         }
         return roots
     }
@@ -318,9 +325,10 @@ enum PatchApplier {
     }
 
     @discardableResult
-    static func apply(_ pkg: PatchPackage, bundleID: String, container: String) throws -> Int {
-        // Chỉ cho phép: Documents của chính app, hoặc container thật của app đích
-        // mà iOS đã thật sự cấp quyền. Mọi trường hợp khác bị từ chối.
+    static func apply(_ pkg: PatchPackage, bundleID: String, container: String,
+                      userGranted: Bool = false) throws -> Int {
+        // Chỉ cho phép: Documents của chính app, container thật của app đích
+        // mà iOS đã thật sự cấp quyền, hoặc thư mục người dùng tự chọn tay.
         let ownBundleID = Bundle.main.bundleIdentifier ?? ""
         let isTargetApp = ContainerAccess.targets.contains { $0.id == bundleID }
         guard bundleID == ownBundleID || isTargetApp else {
@@ -329,7 +337,7 @@ enum PatchApplier {
         guard let safe = validatedContainer(container) else {
             throw Patch3105Error.noRuleForTarget
         }
-        if isTargetApp, let real = ContainerAccess.containerPath(for: bundleID), real != safe.path {
+        if isTargetApp, !userGranted, let real = ContainerAccess.containerPath(for: bundleID), real != safe.path {
             throw Patch3105Error.noRuleForTarget
         }
         let rules = pkg.rules(for: bundleID)

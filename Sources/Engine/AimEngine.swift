@@ -30,6 +30,15 @@ final class AimEngine: ObservableObject {
     @Published private(set) var heartbeatAge: TimeInterval?
     @Published private(set) var lastPush: Date?
 
+    /// Thư mục đích cho patch 3105 do người dùng tự chọn trong màn Quản lý tệp
+    /// (thường là thư mục đã cấp quyền qua Files). nil = dùng container của game.
+    @Published var patchTargetPath: String?
+
+    /// Đích patch thật đang dùng: ưu tiên thư mục người dùng chọn, rồi tới container game.
+    var patchContainer: String? { patchTargetPath ?? containerPath }
+
+    var patchContainerIsUserChosen: Bool { patchTargetPath != nil }
+
     // MARK: - Trạng thái chạy
 
     @Published private(set) var armed: Bool = false
@@ -135,7 +144,10 @@ final class AimEngine: ObservableObject {
 
         // Quyền ghi vào tiến trình game là điều kiện thật, không phải lời tuyên bố.
         if !offsets.privileges.kernelRW {
-            out.append("Máy chưa có primitive kernel R/W trên iOS \(offsets.build.ios)")
+            let support = KernelSupportMatrix.report(machine: offsets.build.machine,
+                                                     ios: offsets.build.ios,
+                                                     build: offsets.build.build)
+            out.append("Máy chưa có primitive kernel R/W trên iOS \(offsets.build.ios) — \(support.headline.lowercased())")
         }
         return out
     }
@@ -336,17 +348,20 @@ final class AimEngine: ObservableObject {
     }
 
     func isPatchApplied(_ pkg: PatchPackage) -> Bool {
-        guard let container = containerPath else { return false }
+        guard let container = patchContainer else { return false }
         return PatchApplier.isApplied(pkg, container: container)
     }
 
     func applyPatch(_ pkg: PatchPackage) {
-        guard let container = containerPath else {
-            lastMessage = "Không áp dụng được: chưa mở được container \(targetName)."
+        guard let container = patchContainer else {
+            lastMessage = "Không áp dụng được: chưa có đích patch. Mở Quản lý tệp để chọn thư mục game, hoặc cài bản TrollStore để mở container."
             return
         }
+        // Người dùng chọn thư mục bằng tay → cho phép ghi vào đó, miễn là thật sự ghi được.
+        PatchApplier.extraRoots = patchTargetPath.map { [URL(fileURLWithPath: $0, isDirectory: true)] } ?? []
         do {
-            let count = try PatchApplier.apply(pkg, bundleID: targetID, container: container)
+            let count = try PatchApplier.apply(pkg, bundleID: targetID, container: container,
+                                               userGranted: patchContainerIsUserChosen)
             lastMessage = "Đã áp dụng \(pkg.name): \(count) tệp."
         } catch {
             lastMessage = "Không áp dụng được \(pkg.name): \(error.localizedDescription)"
@@ -354,10 +369,11 @@ final class AimEngine: ObservableObject {
     }
 
     func restorePatches() {
-        guard let container = containerPath else {
-            lastMessage = "Không khôi phục được: chưa mở được container \(targetName)."
+        guard let container = patchContainer else {
+            lastMessage = "Không khôi phục được: chưa có đích patch."
             return
         }
+        PatchApplier.extraRoots = patchTargetPath.map { [URL(fileURLWithPath: $0, isDirectory: true)] } ?? []
         let count = PatchApplier.restoreAll(container: container)
         lastMessage = count == 0 ? "Không có tệp nào cần khôi phục." : "Đã khôi phục \(count) tệp gốc."
     }
