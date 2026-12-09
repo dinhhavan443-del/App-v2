@@ -639,8 +639,8 @@ final class FileBrowser: ObservableObject {
                       uid: st.st_uid,
                       owner: owner,
                       modified: mtime,
-                      readable: access(p, R_OK) == 0,
-                      writable: access(p, W_OK) == 0,
+                      readable: Darwin.access(p, R_OK) == 0,
+                      writable: Darwin.access(p, W_OK) == 0,
                       linkTarget: target)
     }
 

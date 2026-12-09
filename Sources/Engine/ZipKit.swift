@@ -97,7 +97,7 @@ enum PDZlib {
                 let status: Int32 = buffer.withUnsafeMutableBufferPointer { bp -> Int32 in
                     stream.next_out = bp.baseAddress
                     stream.avail_out = uInt(chunk)
-                    return inflate(&stream, Z_NO_FLUSH)
+                    return zlib.inflate(&stream, Z_NO_FLUSH)
                 }
 
                 if status != Z_OK && status != Z_STREAM_END { return false }
