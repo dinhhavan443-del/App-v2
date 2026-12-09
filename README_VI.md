@@ -1,4 +1,4 @@
-# PEDINHIOS AIMLOCK v2.2.0 — Universal iOS (15 → 18.x)
+# PEDINHIOS AIMLOCK v2.4.0 — Universal iOS (15 → 26)
 
 Bản này được làm lại từ giao diện bạn gửi, giữ nguyên phong cách **Cyber Neon Pedinhios**,
 nhưng đổi hẳn nguyên tắc hoạt động: **app chỉ báo trạng thái thật**.
@@ -245,3 +245,108 @@ Ràng buộc có thật, app ghi rõ chứ không giấu:
    (đúng phần IPA LAB làm), rồi cài lại bằng TrollStore; hoặc dùng tweak loader sẵn có của máy đó.
 
 Thiếu bước 2 thì mọi thứ phía trước chỉ là khung — app sẽ **không** giả vờ là đã hack được.
+
+
+---
+
+## 9. QUẢN LÝ TỆP — truy cập tệp kiểu Filza (bản 2.3.0)
+
+Màn mới trong menu: **QUẢN LÝ TỆP**. Đây là chỗ trả lời đúng câu bạn hỏi:
+"app thiếu quyền truy cập tệp như Filza".
+
+### Có 3 mức, và app luôn nói bạn đang ở mức nào
+
+| Mức | Khi nào | Làm được gì |
+|---|---|---|
+| **TOÀN QUYỀN HỆ THỐNG** | Cài bằng TrollStore, hoặc máy đã jailbreak | Duyệt `/`, container của mọi app, kể cả Free Fire. Đọc/ghi/xoá/chmod/sửa byte |
+| **SANDBOX** | Cài bằng Sideloadly / ESign / chứng chỉ dev | Chỉ thư mục của chính app + thư mục bạn tự cấp quyền qua Files |
+| **Bookmark** | Bạn bấm "CẤP QUYỀN THƯ MỤC TỪ FILES" | Thư mục đó được mở lại vĩnh viễn, kể cả sau khi khởi động lại app |
+
+App đo bằng lệnh thật (`contentsOfDirectory` trên container của app khác), không suy đoán.
+Bị chặn thì hiện đúng `errno` (EACCES / EPERM / EROFS…), không hiện "thành công".
+
+### Trong trình duyệt tệp bạn làm được
+
+- Xem danh sách: tên, kích thước, quyền `drwxr-xr-x`, chủ sở hữu, ngày sửa, symlink trỏ đi đâu
+- Mở tệp: xem **HEX** (offset + ASCII) hoặc **văn bản**, sửa và lưu
+- **SỬA BYTE**: nhập chuỗi HEX cần tìm + chuỗi thay → tìm thử trước (in ra offset), rồi mới ghi
+- **GIẢI NÉN** zip/ipa ngay trên máy (bỏ qua mục lỗi, báo rõ số tệp bóc được)
+- Tạo thư mục, đổi tên, sao chép, xoá, chia sẻ qua share sheet
+- **ĐẶT LÀM ĐÍCH PATCH 3105**: thư mục đang mở trở thành đích cho màn PATCH 3105
+
+### Patch 3105 với thư mục tự chọn
+
+1. Vào **QUẢN LÝ TỆP** → mở thư mục chứa dữ liệu game (hoặc thư mục bạn đã cấp quyền)
+2. Bấm **ĐẶT LÀM ĐÍCH PATCH**
+3. Sang **PATCH 3105** → thẻ đích sẽ ghi "ĐÍCH PATCH (BẠN CHỌN)" + đường dẫn
+4. Bấm **ÁP DỤNG** — app sao lưu tệp gốc trước, ghi xong báo số tệp thật; lỗi thì báo lỗi thật
+5. Muốn quay lại: **BỎ ĐÍCH TỰ CHỌN**
+
+### Vì sao máy bạn (iPhone XS · iOS 16.7.16) vẫn sẽ thấy SANDBOX
+
+- TrollStore 2 chỉ hỗ trợ tới 16.6.1 / 16.7 RC 20H18 / 17.0 → 16.7.16 không cài được
+- A12 không thuộc nhóm chip checkm8 → không jailbreak được bằng checkra1n
+- Nên trên đúng cây máy đó, iOS **không có** đường nào cho app thường đọc container Free Fire
+
+Đây không phải app lỗi, và mình không giả vờ. Ba đường thật sự:
+
+1. **Files bookmark** — nếu iOS cho bạn thấy thư mục đó trong Files (game có bật chia sẻ tệp), cấp quyền là dùng được
+2. **IPA LAB** — sửa gói game rồi ký lại (bản 2.2 đã có)
+3. **Máy trong dải TrollStore hoặc đã jailbreak** — lúc đó màn QUẢN LÝ TỆP tự chuyển sang TOÀN QUYỀN
+
+### iOS 15 → 26
+
+- Deployment target giữ 15.0 → cài được từ iOS 15 trở lên, chạy được trên iOS 26
+- Không dùng API nào mới hơn iOS 15 mà không có fallback (bookmark dùng raw option value)
+- Workflow GitHub Actions tự chọn Xcode mới nhất trên runner (có Xcode 26 là build bằng SDK 26)
+- Xuất **2 bản IPA**: bản thường (Sideloadly/ESign) và bản `-trollstore` (entitlements đầy đủ)
+
+---
+
+## 10. MA TRẬN KERNEL — kernel hỗ trợ những thiết bị nào (bản 2.4.0)
+
+Đây là phần bạn yêu cầu: không thêm tính năng tệp nữa, mà **đưa bảng "kernel hỗ trợ máy nào" vào trong app**.
+
+Menu giờ có mục **MA TRẬN KERNEL** (ngay dưới KERNEL / OFFSET). Trong đó có 3 khối:
+
+### a) Máy đang chạy — kết luận từng đường
+App đọc mã máy thật (`utsname.machine`), iOS và build, rồi trả lời từng mục: **CÓ / TÙY / KHÔNG**, kèm lý do:
+
+| Mục | Nghĩa |
+|---|---|
+| Bóc offset từ kernelcache | chỉ cần tệp kernelcache đúng build — không cần jailbreak |
+| Đọc kernel trong máy (kfd) | primitive đọc kernel từ userland: chỉ iOS 14.0 – 16.6 |
+| Jailbreak | palera1n (chip checkm8) / Dopamine (arm64e, 15.0–16.6) |
+| Kernel read/write | cần primitive thật + offset đúng build |
+| TrollStore | 14.0–15.4 / 15.5–16.6 / 17.0; 16.7 chỉ đúng bản RC **20H18** |
+| Tiến trình game | chỉ khi có môi trường đặc biệt |
+| Ký IPA | luôn được (Sideloadly/ESign) — không cần quyền hệ thống |
+
+Máy không có trong bảng → hiện **CHƯA RÕ**, app không đoán, không làm tròn lên.
+
+### b) Bảng toàn bộ thiết bị × iOS 15 · 16 · 17 · 18 · 26
+- 60 dòng máy: iPhone 16 series → iPhone 5s, kèm iPad tiêu biểu; mỗi dòng có mã máy, SoC, có checkm8 hay không.
+- Ô ✓ / ~ / ✗ / ? theo từng cột iOS. Dòng máy bạn đang dùng được đánh dấu **MÁY BẠN** màu cyan.
+- Ô tìm kiếm: gõ `iPhone XS`, `A12`, `iPhone11,2`… để lọc.
+- Chạm một dòng → sheet giải thích **vì sao** ô đó CÓ hoặc KHÔNG (căn cứ bootrom / kfd / CoreTrust / palera1n / Dopamine).
+- Nút **XUẤT BẢNG .JSON** → chia sẻ ra ngoài bằng Files.
+
+### c) Đọc bảng thế nào
+- ✓ / ~ / ✗ chỉ nói **có đường hay không**, không hứa tỉ lệ thành công.
+- Bảng là dữ liệu tĩnh, có ghi ngày chốt ngay trên đầu màn. Tool ngoài đời cập nhật thì bảng này cũ đi — app nói rõ chứ không giả vờ "mới nhất".
+- Cột iOS 26 để `?` vì chưa có dữ liệu công khai; app không điền bừa cho bảng đẹp.
+- Phần này là **thông tin**. Nó không mang exploit, không tự mở quyền, không làm máy nóng hay tốn pin.
+
+### File nào làm việc đó
+- `Sources/Engine/KernelSupportMatrix.swift` — dữ liệu thiết bị, cửa sổ iOS của từng tool, hàm kết luận, xuất JSON.
+- `Sources/Views/MatrixView.swift` — màn MA TRẬN KERNEL.
+- `Sources/Views/Chrome.swift` + `RootView.swift` — thêm mục menu thứ 12.
+
+### Máy bạn (iPhone XS · iOS 16.7.16 · A12) sẽ thấy gì trong bảng
+- kfd: **KHÔNG** (16.7.16 ngoài cửa sổ 14.0–16.6)
+- Jailbreak: **KHÔNG** (A12 không checkm8; Dopamine chỉ tới 16.6)
+- TrollStore: **KHÔNG** (16.7.16 ≠ 20H18)
+- Bóc offset từ kernelcache: **CÓ** (đưa kernelcache đúng build là ra số thật)
+- Ký IPA: **CÓ**
+
+Đúng như bạn dặn: báo thật, không giả.

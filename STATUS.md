@@ -1,6 +1,78 @@
 # STATUS
 
-## Phiên bản hiện tại: 2.2.0 (build 5)
+## Phiên bản hiện tại: 2.4.0 (build 7)
+
+### Đã làm trong bản này — MA TRẬN KERNEL (không thêm phần tệp, đúng như bạn dặn)
+- **`Sources/Engine/KernelSupportMatrix.swift` (mới, 485 dòng)** — dữ liệu "kernel hỗ trợ thiết bị nào":
+  - 60 dòng máy (iPhone 16 series → iPhone 5s + iPad tiêu biểu): mã máy, tên, SoC, arm64e/arm64, checkm8.
+  - Cửa sổ iOS của từng tool: TrollStore (14.0–15.4 / 15.5–16.6 / 17.0; 16.7 chỉ bản RC 20H18),
+    kfd (14.0–16.6), Dopamine (15.0–16.6, arm64e), palera1n (15–18.x, chỉ checkm8).
+  - `report(machine:ios:build:)` → 7 mục kết luận **CÓ / TÙY / KHÔNG / CHƯA RÕ** cho đúng máy đang chạy,
+    mỗi mục kèm lý do và tên tool. Máy không có trong bảng → CHƯA RÕ, không đoán.
+  - `cell(device:iosMajor:)` + `cellNote(...)` cho bảng thiết bị × iOS 15/16/17/18/26.
+  - `exportJSON()` xuất bảng đầy đủ (schema, ngày chốt, cửa sổ tool, từng máy, từng ô).
+- **`Sources/Views/MatrixView.swift` (mới, 367 dòng)** — màn **MA TRẬN KERNEL**:
+  card máy đang chạy, card kết luận từng đường, bảng có ô tìm kiếm + cột iOS, sheet giải thích lý do,
+  card chú giải + nút XUẤT BẢNG .JSON (ShareSheet).
+- **`Chrome.swift`**: thêm `AppSection.matrix` (tiêu đề / phụ đề / icon `tablecells`) → menu thành **12 mục**.
+- **`RootView.swift`**: nối `.matrix` → `MatrixView`, inject `OffsetCore.shared`.
+- **`Info.plist` / `project.yml`**: 2.4.0, build 7.
+
+### Đã kiểm / chưa kiểm
+- Đã kiểm: 33 tệp Swift cân bằng ngoặc/ngoặc tròn/ngoặc vuông (script bỏ chuỗi + comment),
+  `project.pbxproj` cân bằng ngoặc, 0 fileRef treo, 2 tệp mới đã nằm trong Sources phase,
+  tên API giữa `KernelSupportMatrix` ↔ `MatrixView` khớp 100% (đã đối chiếu từng lời gọi),
+  `AppSection` chỉ được switch ở `RootView` nên thêm case là đủ, không sót switch nào.
+- **Chưa build bằng Xcode** (máy này không có swiftc) — không nói "đã build thành công".
+  Workflow GitHub Actions sẽ build và xuất 2 bản IPA.
+
+---
+
+## Phiên bản hiện tại: 2.3.0 (build 6)
+
+### Đã làm trong bản này — QUẢN LÝ TỆP kiểu Filza + đích patch tuỳ chọn
+- **`Sources/Engine/FileBrowser.swift` (mới)**: trình duyệt tệp thật.
+  - Đo quyền bằng lệnh thật: thử đọc `ContentsOfDirectory` trên
+    `/private/var/mobile/Containers/Data/Application` → ra `.full` (ngoài sandbox) hoặc `.sandbox`.
+  - Liệt kê bằng `lstat` + `access()`: tên, loại, kích thước, quyền `drwxr-xr-x`, chủ sở hữu, mtime,
+    symlink → đích, đọc/ghi được hay không. Không đoán.
+  - Đọc/ghi thật (ghi tại chỗ để giữ quyền tệp, fallback atomic), xoá, đổi tên, sao chép, tạo thư mục,
+    `chmod` bằng syscall, và trả về lỗi `errno` dạng chữ (EACCES/EPERM/EROFS…).
+  - **Sửa byte**: tìm chuỗi nhị phân (hex) và thay — cùng độ dài thì ghi tại chỗ, khác độ dài vẫn ghi được.
+  - **Bookmark thư mục**: người dùng chọn thư mục qua Files, app giữ quyền qua bookmark và mở lại được
+    sau khi khởi động. Đây là đường duy nhất chạm được thư mục ngoài sandbox trên máy thường.
+  - **Quét container game**: đọc `…/Data/Application/<UUID>/.com.apple.mobile_container_manager.metadata.plist`,
+    lấy `MCMMetadataIdentifier`, lọc `com.dts.*` / freefire. Không đọc được thì nói rõ là không đọc được.
+- **`Sources/Engine/ObjCProbe.m`**: thêm `PDEnumerateApps()` — liệt kê app đã cài qua
+  `LSApplicationWorkspace` (bundleID, tên, container, bundle path). Container rỗng = iOS không cấp quyền.
+- **`Sources/Views/BrowserView.swift` (mới)**: màn **QUẢN LÝ TỆP** (menu giờ 11 mục).
+  Gốc hệ thống, danh sách tệp, chi tiết tệp (info + HEX + văn bản sửa được), sửa byte, giải nén zip/ipa,
+  chia sẻ, đặt thư mục làm **đích patch**.
+- **Patch 3105 giờ nhận đích tuỳ chọn**: `AimEngine.patchTargetPath` + `PatchApplier.extraRoots` +
+  tham số `userGranted`. Chọn thư mục trong Quản lý tệp → Patch 3105 áp dụng vào đó, có sao lưu + hoàn tác.
+- **Mở tệp từ Files**: đăng ký `.3105` và `.ipa` trong `Info.plist` (`CFBundleDocumentTypes` +
+  `UTImportedTypeDeclarations`), `onOpenURL` nhận thẳng vào kho và nạp lại danh sách gói.
+- **`Info.plist`**: 2.3.0 / build 6, thêm query scheme `filza`.
+- **Workflow**: chọn Xcode mới nhất có trên runner (có Xcode 26 là build bằng SDK iOS 26),
+  xuất thêm `AimlockPedinhios-trollstore.ipa` (ký bằng `TrollStore.entitlements`).
+
+### Sự thật về máy của bạn (iPhone XS · iOS 16.7.16 · A12)
+- Build 16.7.16 **không** nằm trong dải TrollStore (TrollStore 2 chỉ tới 16.6.1 / 16.7 RC 20H18 / 17.0),
+  A12 không thuộc nhóm checkm8 → cũng không jailbreak được.
+- Nghĩa là trên đúng cây máy đó: **không có đường nào** để app đọc/ghi trực tiếp container Free Fire.
+  App sẽ hiện `.sandbox` và báo đúng như vậy — không giả vờ.
+- Đường thật sự dùng được trên máy bạn: (a) chọn thư mục qua Files nếu iOS cho, (b) sửa IPA rồi ký lại,
+  (c) dùng máy trong dải TrollStore/jailbreak để có toàn quyền.
+- iOS 15 → 26: deployment target 15.0, không dùng API nào trên iOS 15 không có (bookmark dùng raw option
+  để khỏi phụ thuộc SDK), nên build bằng SDK 26 vẫn chạy được từ iOS 15 trở lên.
+
+### Đã kiểm / chưa kiểm
+- Đã kiểm: 31 tệp Swift cân bằng cú pháp, `Info.plist` parse được bằng plistlib, `project.pbxproj`
+  cân bằng ngoặc, 2 tệp mới đã nằm trong Sources phase, không có fileRef treo.
+- **Chưa build bằng Xcode** (máy này không có Xcode/Swift compiler) — không nói "đã build thành công".
+  Workflow GitHub Actions sẽ build và xuất 2 bản IPA.
+
+---
 
 ### Đã làm trong bản này
 - Viết lại toàn bộ giao diện theo hướng **menu trượt + 7 màn hình** (Tổng quan, Aim Core, ESP/Radar, Patch 3105, Tệp của tôi, Hệ thống, Hướng dẫn), giữ bảng màu Cyber Neon Pedinhios.
