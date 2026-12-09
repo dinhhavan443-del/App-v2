@@ -22,6 +22,11 @@ struct AimlockPedinhiosApp: App {
                     power.start()
                     engine.setActive(true)
                 }
+                .onOpenURL { url in
+                    // Mở tệp .3105 / .ipa / tệp dữ liệu từ Files → nhận vào kho rồi nạp lại gói.
+                    _ = vault.importFiles(from: [url])
+                    engine.reloadPackages()
+                }
         }
         .onChange(of: scenePhase) { phase in
             switch phase {
