@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D1A6C0DE0000000000000001 /* CompatibilityUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A6C0DE0000000000000002 /* CompatibilityUI.swift */; };
 		8173150C66E50DBD8BC5A279 /* ZipKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76BFD4E026D32CF4497540E3 /* ZipKit.swift */; };
 		AB2578C84374EF4E46D10209 /* MachO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49CD2B2C55A34A830AD95F37 /* MachO.swift */; };
 		BD260C5178E5904501197699 /* IPALab.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6925BC11C7B9C7A86A9D9FB /* IPALab.swift */; };
@@ -49,6 +50,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		D1A6C0DE0000000000000002 /* CompatibilityUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibilityUI.swift; sourceTree = "<group>"; };
 		76BFD4E026D32CF4497540E3 /* ZipKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipKit.swift; sourceTree = "<group>"; };
 		49CD2B2C55A34A830AD95F37 /* MachO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachO.swift; sourceTree = "<group>"; };
 		F6925BC11C7B9C7A86A9D9FB /* IPALab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPALab.swift; sourceTree = "<group>"; };
@@ -126,6 +128,7 @@
 			children = (
 				CBE267B80B85717B75F2F278 /* App.swift */,
 				EE4B0704A40A4260BE8F8743 /* Components.swift */,
+				D1A6C0DE0000000000000002 /* CompatibilityUI.swift */,
 				50F25C8503441323A1C7B8DD /* DashboardView.swift */,
 				B140F584F603580E893EBD62 /* Theme.swift */,
 				6721D039D3ED325E1F68C229 /* Engine */,
@@ -284,6 +287,7 @@
 			files = (
 				AACAE149AA18402685462134 /* App.swift in Sources */,
 				58FA0AA9057B0B231DF179C5 /* Components.swift in Sources */,
+				D1A6C0DE0000000000000001 /* CompatibilityUI.swift in Sources */,
 				5BFE47FCB10D2DE2728E9C9C /* DashboardView.swift in Sources */,
 				026717B8CE36BC4A02E74795 /* Theme.swift in Sources */,
 				5C96A02BAD6E13C6330FCA84 /* AimEngine.swift in Sources */,
