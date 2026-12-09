@@ -52,8 +52,10 @@ struct ShareSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-/// Chỉ kiểm tra các thư viện đã được đóng gói bên trong app hiện tại.
-/// Không nạp dylib và không dò tiến trình của ứng dụng khác.
+/// Kiểm kê thư viện theo hai nguồn tách biệt:
+/// 1) Bundle.main: được đóng gói cùng bản cài PEDINHIOS.
+/// 2) Kho PEDINHIOS: người dùng đã nhập thủ công từ Files.
+/// Không nạp dylib, không inject và không suy ra quyền kernel từ việc có tệp.
 enum KernelLibraryProbe {
     struct Library: Identifiable {
         let name: String
@@ -65,24 +67,54 @@ enum KernelLibraryProbe {
         var id: String { name }
     }
 
+    @MainActor
     static func inspect() -> [Library] {
-        let names = ["libxpf.dylib", "KernelPatch.dylib", "libkernel.dylib"]
+        // Các tên cần kiểm tra luôn xuất hiện, kể cả khi chưa có tệp.
+        let names = [
+            "KernelPatch.dylib",
+            "libkernel.dylib",
+            "libxpf.dylib",
+            "libgrabkernel2.dylib"
+        ]
+
+        let imported = FileVault.shared.files
         return names.map { name in
-            let url = Bundle.main.url(forResource: (name as NSString).deletingPathExtension,
-                                      withExtension: (name as NSString).pathExtension)
-            guard let url else {
-                return Library(name: name,
-                               stateText: "CHƯA ĐÓNG GÓI",
-                               url: nil,
-                               isReadable: false,
-                               detail: "Không tìm thấy thư viện này trong Bundle.main.")
+            let base = (name as NSString).deletingPathExtension
+            let ext = (name as NSString).pathExtension
+
+            if let bundledURL = Bundle.main.url(forResource: base, withExtension: ext) {
+                let readable = FileManager.default.isReadableFile(atPath: bundledURL.path)
+                return Library(
+                    name: name,
+                    stateText: readable ? "ĐÃ ĐÓNG GÓI" : "KHÔNG ĐỌC ĐƯỢC",
+                    url: bundledURL,
+                    isReadable: readable,
+                    detail: readable
+                        ? "Tìm thấy trong Bundle.main của PEDINHIOS. Tệp chưa được nạp hay thực thi."
+                        : "Có trong Bundle.main nhưng không đọc được."
+                )
             }
-            let readable = FileManager.default.isReadableFile(atPath: url.path)
-            return Library(name: name,
-                           stateText: readable ? "CÓ TỆP" : "KHÔNG ĐỌC ĐƯỢC",
-                           url: url,
-                           isReadable: readable,
-                           detail: readable ? "Tệp nằm trong gói ứng dụng; chưa được nạp hay thực thi." : "Có đường dẫn nhưng iOS không cho đọc tệp.")
+
+            if let file = imported.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
+                let readable = FileManager.default.isReadableFile(atPath: file.path)
+                return Library(
+                    name: name,
+                    stateText: readable ? "ĐÃ NHẬP FILES" : "ĐÃ NHẬP · LỖI ĐỌC",
+                    url: file.url,
+                    isReadable: readable,
+                    detail: readable
+                        ? "Đã sao chép vào kho riêng PEDINHIOS (\(file.sizeText)). Không nằm trong Bundle.main và không được tự nạp."
+                        : "Có bản trong kho riêng nhưng không đọc được."
+                )
+            }
+
+            return Library(
+                name: name,
+                stateText: "CHƯA TÌM THẤY",
+                url: nil,
+                isReadable: false,
+                detail: "Không thấy trong Bundle.main hoặc kho tệp đã nhập từ Files."
+            )
         }
     }
 }
