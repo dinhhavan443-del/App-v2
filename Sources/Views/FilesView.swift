@@ -15,7 +15,7 @@ struct FilesView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            AppHeader(subtitle: "TỆP ỨNG DỤNG · \\(vault.bundledFiles.filter { !$0.isDirectory }.count) mục", onMenu: onMenu)
+            AppHeader(subtitle: "TỆP ỨNG DỤNG · \(vault.bundledFiles.filter { !$0.isDirectory }.count) mục", onMenu: onMenu)
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
