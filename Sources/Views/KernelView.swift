@@ -344,7 +344,7 @@ struct KernelView: View {
     private var libraryCard: some View {
         let libraries = KernelLibraryProbe.inspect()
         return NeonCard(title: "THƯ VIỆN KERNEL TRONG APP",
-                        subtitle: "Chỉ kiểm tra tệp đã đóng gói · không tự nạp mã",
+                        subtitle: "Kiểm tra cả Bundle và tệp đã nhập từ Files · không tự nạp mã",
                         icon: "shippingbox",
                         accent: Neon.cyan) {
             VStack(alignment: .leading, spacing: 5) {
@@ -354,7 +354,7 @@ struct KernelView: View {
                            level: library.url == nil ? .warn : (library.isReadable ? .ok : .bad),
                            note: library.detail)
                 }
-                Text("Có tệp không đồng nghĩa có Kernel R/W. Muốn xác nhận tương thích cần kiểm tra kiến trúc, chữ ký, dependency và kết quả chạy trên thiết bị; màn hình này không nạp dylib.")
+                Text("ĐÃ NHẬP FILES chỉ có nghĩa tệp đã được sao chép vào kho riêng của PEDINHIOS; ĐÃ ĐÓNG GÓI mới là tệp nằm trong bản cài. Có tệp không đồng nghĩa có Kernel R/W. Màn hình này chỉ kiểm kê, không nạp dylib hay cấp quyền kernel.")
                     .font(.system(size: 10, weight: .regular, design: .rounded))
                     .foregroundColor(Neon.textDim)
                     .fixedSize(horizontal: false, vertical: true)
