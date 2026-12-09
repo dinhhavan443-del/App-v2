@@ -9,6 +9,28 @@
 import Foundation
 import Combine
 
+/// Một mục nằm trong Bundle.main của chính ứng dụng PEDINHIOS.
+/// Đây chỉ là metadata để hiển thị; không đại diện cho tệp của ứng dụng khác.
+struct BundledAppFile: Identifiable, Hashable {
+    let relativePath: String
+    let name: String
+    let size: Int64
+    let isDirectory: Bool
+
+    var id: String { relativePath }
+    var ext: String { (name as NSString).pathExtension.lowercased() }
+
+    var kindText: String {
+        if isDirectory { return "Thư mục" }
+        return ext.isEmpty ? "Tệp" : ext.uppercased()
+    }
+
+    var sizeText: String {
+        if isDirectory { return "—" }
+        return ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
+    }
+}
+
 struct VaultFile: Identifiable, Hashable {
     let path: String
     let name: String
