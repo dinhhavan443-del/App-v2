@@ -25,6 +25,7 @@ struct KernelView: View {
     @State private var shareURL: URL?
     @State private var showShare = false
     @State private var confirmWrite = false
+    @State private var showMatrix = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,11 +34,11 @@ struct KernelView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
                     buildCard
+                    matrixCard
                     coverageCard
                     analyzeCard
                     tablesCard
                     privilegeCard
-                    libraryCard
                     truthCard
                 }
                 .padding(.horizontal, 14)
@@ -74,6 +75,10 @@ struct KernelView: View {
             if let shareURL {
                 ShareSheet(items: [shareURL])
             }
+        }
+        .sheet(isPresented: $showMatrix) {
+            MatrixView(onMenu: { showMatrix = false })
+                .environmentObject(core)
         }
         .alert("Ghi offsets.json vào container game?", isPresented: $confirmWrite) {
             Button("Huỷ", role: .cancel) {}
@@ -125,8 +130,61 @@ struct KernelView: View {
         }
     }
 
-    // MARK: 2. Độ phủ bảng offset
+    // MARK: 1b. Ma trận kernel theo thiết bị
 
+    private var matrixCard: some View {
+        let r = KernelSupportMatrix.report(machine: core.build.machine,
+                                           ios: core.build.ios,
+                                           build: core.build.build)
+
+        return NeonCard(title: "MA TRẬN KERNEL",
+                        subtitle: "Kernel hỗ trợ thiết bị nào · dữ liệu \(r.dataDate)",
+                        icon: "square.grid.3x3",
+                        accent: r.headlineLevel == .ok ? Neon.ok : (r.headlineLevel == .bad ? Neon.bad : Neon.warn)) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    StatusPill(text: r.headline, level: r.headlineLevel)
+                    Spacer(minLength: 0)
+                }
+
+                CapRow(title: "Máy này", value: r.device?.name ?? "KHÔNG CÓ TRONG BẢNG",
+                       level: r.device == nil ? .idle : .ok,
+                       note: "\(r.machine) · \(r.device?.soc ?? "—") · bootrom \(r.device?.checkm8 == true ? "checkm8" : "không có")")
+
+                ForEach(r.items.prefix(5)) { item in
+                    HStack(spacing: 8) {
+                        Text(item.verdict.glyph)
+                            .font(.system(size: 11, weight: .heavy, design: .monospaced))
+                            .foregroundColor(item.verdict.level == .ok ? Neon.ok
+                                             : item.verdict.level == .warn ? Neon.warn
+                                             : item.verdict.level == .bad ? Neon.bad : Neon.textDim)
+                            .frame(width: 14)
+                        Text(item.title)
+                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .foregroundColor(Neon.text)
+                            .lineLimit(1)
+                        Spacer(minLength: 6)
+                        Text(item.verdict.text)
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .foregroundColor(item.verdict.level == .ok ? Neon.ok
+                                             : item.verdict.level == .warn ? Neon.warn
+                                             : item.verdict.level == .bad ? Neon.bad : Neon.textDim)
+                    }
+                }
+
+                Text("Bảng đầy đủ \(KernelSupportMatrix.devices.count) thiết bị × iOS 15/16/17/18/26, bấm vào từng máy để xem lý do CÓ hay KHÔNG.")
+                    .font(.system(size: 10, weight: .regular, design: .rounded))
+                    .foregroundColor(Neon.textDim)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                NeonButton(title: "MỞ MA TRẬN ĐẦY ĐỦ", icon: "square.grid.3x3", tint: Neon.cyan) {
+                    showMatrix = true
+                }
+            }
+        }
+    }
+
+    // MARK: 2. Độ phủ bảng offset
     private var coverageCard: some View {
         let table = core.activeTable
         let cov = core.coverage(of: table)
@@ -339,30 +397,7 @@ struct KernelView: View {
         }
     }
 
-    // MARK: 6. Kiểm tra thư viện trong app
-
-    private var libraryCard: some View {
-        let libraries = KernelLibraryProbe.inspect()
-        return NeonCard(title: "THƯ VIỆN KERNEL TRONG APP",
-                        subtitle: "Kiểm tra cả Bundle và tệp đã nhập từ Files · không tự nạp mã",
-                        icon: "shippingbox",
-                        accent: Neon.cyan) {
-            VStack(alignment: .leading, spacing: 5) {
-                ForEach(libraries) { library in
-                    CapRow(title: library.name,
-                           value: library.stateText,
-                           level: library.url == nil ? .warn : (library.isReadable ? .ok : .bad),
-                           note: library.detail)
-                }
-                Text("ĐÃ NHẬP FILES chỉ có nghĩa tệp đã được sao chép vào kho riêng của PEDINHIOS; ĐÃ ĐÓNG GÓI mới là tệp nằm trong bản cài. Có tệp không đồng nghĩa có Kernel R/W. Màn hình này chỉ kiểm kê, không nạp dylib hay cấp quyền kernel.")
-                    .font(.system(size: 10, weight: .regular, design: .rounded))
-                    .foregroundColor(Neon.textDim)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    // MARK: 7. Nói thật
+    // MARK: 6. Nói thật
 
     private var truthCard: some View {
         NeonCard(title: "PHẦN NÀY THẬT ĐẾN ĐÂU",

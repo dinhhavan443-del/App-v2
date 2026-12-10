@@ -57,24 +57,42 @@ struct PatchView: View {
     }
 
     private var containerCard: some View {
-        NeonCard(title: "CONTAINER", subtitle: "Điều kiện bắt buộc", icon: "folder.badge.gearshape",
-                 accent: engine.containerPath == nil ? Neon.warn : Neon.ok) {
+        let target = engine.patchContainer
+        let chosen = engine.patchContainerIsUserChosen
+
+        return NeonCard(title: chosen ? "ĐÍCH PATCH (BẠN CHỌN)" : "CONTAINER GAME",
+                        subtitle: "Điều kiện bắt buộc",
+                        icon: "folder.badge.gearshape",
+                        accent: target == nil ? Neon.warn : Neon.ok) {
             VStack(alignment: .leading, spacing: 8) {
                 KeyValueRow(key: engine.targetName,
-                            value: engine.containerPath == nil ? "CHƯA MỞ" : "ĐÃ MỞ",
-                            accent: engine.containerPath == nil ? Neon.warn : Neon.ok)
-                if let path = engine.containerPath {
+                            value: target == nil ? "CHƯA CÓ ĐÍCH" : "ĐÃ MỞ",
+                            accent: target == nil ? Neon.warn : Neon.ok)
+                if let path = target {
                     Text(path)
                         .font(.system(size: 9.5, weight: .regular, design: .monospaced))
                         .foregroundColor(Neon.textDim)
                         .lineLimit(2)
                         .truncationMode(.middle)
                 } else {
-                    InlineNote(text: "iOS không cho app đọc thư mục dữ liệu của game khác. Chưa mở được container thì không thể áp dụng patch — app báo đúng như vậy, không giả vờ thành công.",
+                    InlineNote(text: "Chưa có đích patch. Vào QUẢN LÝ TỆP để chọn thư mục của game (nếu iOS cho), hoặc cài bản TrollStore để mở thẳng container.",
                                icon: "lock.shield", tint: Neon.warn)
                 }
-                NeonButton(title: "THỬ MỞ LẠI", icon: "arrow.clockwise", tint: Neon.cyan) {
-                    engine.refreshEnvironment()
+
+                if chosen {
+                    InlineNote(text: "Đích này do bạn tự chọn trong Quản lý tệp. App chỉ ghi được nếu iOS thật sự cho ghi — không ghi được thì báo lỗi, không giả vờ.",
+                               icon: "hand.point.up.left.fill", tint: Neon.cyan)
+                }
+
+                HStack(spacing: 8) {
+                    NeonButton(title: "THỬ MỞ LẠI", icon: "arrow.clockwise", tint: Neon.cyan) {
+                        engine.refreshEnvironment()
+                    }
+                    if chosen {
+                        NeonButton(title: "BỎ ĐÍCH TỰ CHỌN", icon: "xmark", tint: Neon.bad) {
+                            engine.patchTargetPath = nil
+                        }
+                    }
                 }
             }
         }

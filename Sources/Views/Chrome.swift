@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - Section của menu
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case dashboard, aim, visual, patch, files, lab, scout, kernel, system, guide
+    case dashboard, aim, visual, patch, files, browser, lab, scout, kernel, matrix, system, guide
 
     var id: String { rawValue }
 
@@ -21,9 +21,11 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .visual:    return "ESP / RADAR"
         case .patch:     return "PATCH 3105"
         case .files:     return "TỆP CỦA TÔI"
+        case .browser:   return "QUẢN LÝ TỆP"
         case .lab:       return "IPA LAB"
         case .scout:     return "DỮ LIỆU GAME"
         case .kernel:    return "KERNEL / OFFSET"
+        case .matrix:    return "MA TRẬN KERNEL"
         case .system:    return "HỆ THỐNG"
         case .guide:     return "HƯỚNG DẪN"
         }
@@ -36,9 +38,11 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .visual:    return "Khung, tên, máu, radar"
         case .patch:     return "Gói thay tệp trong game"
         case .files:     return "Chọn và quản lý tệp"
+        case .browser:   return "Duyệt toàn bộ tệp · kiểu Filza"
         case .lab:       return "Sửa gói IPA thật trên máy"
         case .scout:     return "Dò container, đọc và sửa tệp thật"
         case .kernel:    return "Bảng offset thật cho đúng build"
+        case .matrix:    return "Kernel hỗ trợ máy nào, vì sao"
         case .system:    return "Quyền, thiết bị, pin"
         case .guide:     return "Cách dùng và giới hạn"
         }
@@ -51,9 +55,11 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .visual:    return "eye"
         case .patch:     return "shippingbox"
         case .files:     return "folder"
+        case .browser:   return "externaldrive.fill.badge.checkmark"
         case .lab:       return "shippingbox.circle"
         case .scout:     return "externaldrive.badge.magnifyingglass"
         case .kernel:    return "memorychip"
+        case .matrix:    return "tablecells"
         case .system:    return "cpu"
         case .guide:     return "book"
         }
