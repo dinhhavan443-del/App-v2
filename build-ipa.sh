@@ -10,7 +10,7 @@ SCHEME="AimlockPedinhios"
 CONFIG="Release"
 OUT="build"
 APP_NAME="AimlockPedinhios.app"
-IPA="PEDINHIOS-AIMLOCK-v2.ipa"
+IPA="PEDINHIOS-AIMLOCK-v2.6.ipa"
 
 if ! command -v xcodebuild >/dev/null 2>&1; then
   echo "Không tìm thấy xcodebuild. Cần macOS có Xcode." >&2

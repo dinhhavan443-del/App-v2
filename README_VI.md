@@ -1,4 +1,4 @@
-# PEDINHIOS AIMLOCK v2.5.0 — Universal iOS (15 → 26)
+# PEDINHIOS AIMLOCK v2.6.0 — Universal iOS (15 → 26) · không cần jailbreak vẫn dùng được 4 đường
 
 Bản này được làm lại từ giao diện bạn gửi, giữ nguyên phong cách **Cyber Neon Pedinhios**,
 nhưng đổi hẳn nguyên tắc hoạt động: **app chỉ báo trạng thái thật**.
@@ -377,3 +377,56 @@ Máy không có trong bảng → hiện **CHƯA RÕ**, app không đoán, không
 - Ký IPA: **CÓ**
 
 Đúng như bạn dặn: báo thật, không giả.
+
+---
+
+## 11. Bản 2.6.0 — "KHÔNG HỖ TRỢ" đã được viết lại cho đúng (bản này)
+
+### a) Vì sao phải sửa
+Bản 2.4/2.5 hỏi sai câu. Bảng chỉ trả lời **"iOS này có jailbreak không?"**, nên máy nào không JB
+cũng ra ✗ — nhìn như app vô dụng trên chính máy bạn, trong khi 4 đường ngoại tuyến vẫn chạy được.
+Bản này đổi câu hỏi thành: **"MÁY NÀY DÙNG ĐƯỢC NHỮNG ĐƯỜNG NÀO"**.
+
+### b) Ba tầng đường (A / B / C)
+| Tầng | Nghĩa | Cần gì |
+|---|---|---|
+| **A** | Ngoại tuyến: bóc offset · sửa IPA · nhúng dylib · tự ký | Không cần gì cả — chạy trên **mọi iOS 15 → 26** |
+| **B** | A + TrollStore: cài không cần chứng chỉ, chèn tweak vào app đã cài | iOS trong dải TrollStore |
+| **C** | A + jailbreak: can thiệp được lúc game đang chạy | checkm8 (A5–A11) hoặc iOS 15.0–16.6 |
+
+**Không còn ô ✗ nào trong bảng.** Mỗi máy × mỗi iOS đều có ít nhất tầng A. Cái duy nhất
+không làm được khi thiếu môi trường là **can thiệp lúc game đang chạy** — và app ghi đúng như vậy,
+kèm đường thay thế ngay bên dưới.
+
+### c) "Lộ kernel" nghĩa là gì
+"Lộ" = có đường đọc/ghi vào lõi iOS. Hai kiểu:
+- **Qua bootrom checkm8 (A5–A11)** — lỗi phần cứng, Apple không vá được ⇒ lộ **vĩnh viễn**. Đây là những máy hiện **C**.
+- **Qua phần mềm (kfd, iOS 14.0–16.6)** — chỉ đúng bản trong cửa sổ, bản sau Apple vá ⇒ lộ **tạm thời**.
+- Máy không lộ kernel **không phải máy hỏng**: vẫn dùng tầng A bình thường, chỉ là lõi vẫn kín.
+
+Màn MA TRẬN giờ có dòng **LỘ KERNEL** riêng cho máy bạn, ghi rõ lộ kiểu gì và lộ thì được thêm cái gì.
+
+### d) 4 đường bấm được ngay trong app
+Khối "LUÔN DÙNG ĐƯỢC · KHÔNG CẦN JAILBREAK" ở đầu màn MA TRẬN: chạm một dòng là nhảy thẳng
+tới màn làm việc tương ứng (KERNEL / OFFSET · IPA LAB · HƯỚNG DẪN), không phải tự mò menu.
+
+### e) Nút giải thích
+Có nút **"KHÔNG HỖ TRỢ NGHĨA LÀ GÌ"** mở bảng giải thích 6 mục, viết bằng lời, không thuật ngữ.
+
+### f) Máy bạn (iPhone XS · iOS 16.7.16 · A12) giờ hiện gì
+- Tầng: **A** — 4 đường ngoại tuyến mở hết.
+- Lộ kernel: **KHÔNG** (16.7.16 ngoài cửa sổ kfd; A12 không checkm8).
+- kfd / JB / TrollStore: **KHÔNG** — nhưng không còn bị tô đỏ như app hỏng.
+- Gắn vào tiến trình game: **KHÔNG** — kèm dòng "→ Thay bằng: IPA LAB: nhúng dylib vào gói → xuất IPA → tự ký".
+
+### g) Mở gói .ipa từ Files là vào thẳng IPA LAB (mới)
+Trước đây mở tệp từ Files chỉ nhận vào kho tệp. Giờ tệp `.ipa` mở bằng app sẽ:
+nhận file → nạp thẳng vào IPA LAB → app tự chuyển sang màn IPA LAB.
+Đã khai báo UTI `com.pedinhios.ipa` (conform `public.data` + `public.zip-archive`) nên iOS hiện
+đúng mục "Mở bằng PEDINHIOS AIMLOCK" trong menu chia sẻ của Files.
+
+### h) Còn lại vẫn là thật, không nới
+- Không có kernel primitive thì nút can thiệp lúc game chạy vẫn OFF, kèm lý do.
+- Không có kernelcache đúng build thì bảng offset vẫn ghi "CHƯA CÓ OFFSET".
+- Không có Xcode trên máy mình thì mình **không** nói "đã build ra .ipa". Đẩy lên GitHub để workflow
+  tự build .ipa chưa ký, hoặc mở `AimlockPedinhios.xcodeproj` bằng Xcode.

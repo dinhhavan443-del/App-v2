@@ -1,6 +1,40 @@
 # STATUS
 
-## Phiên bản hiện tại: 2.5.0 (build 8)
+## Phiên bản hiện tại: 2.6.0 (build 9)
+
+### Vì sao có bản này
+Bạn xem bảng MA TRẬN KERNEL và hỏi đúng chỗ đau: *"thiết bị bị lộ kernel thì sao? Không hỗ trợ là sao?
+Bản này phải hỗ trợ cả iOS không jailbreak."*
+
+Bản 2.4/2.5 **hỏi sai câu**: bảng chỉ trả lời "iOS này có jailbreak không", nên máy không JB → ô ✗,
+nhìn như app vô dụng — trong khi 4 đường ngoại tuyến vẫn chạy được. Đó là lỗi trình bày, không phải
+thiếu tính năng.
+
+### Đã sửa trong 2.6.0
+- **`KernelSupportMatrix.swift` viết lại phần kết luận**:
+  - Thêm `PathGrade` (A/B/C) — **không còn ô ✗ nào**; mọi máy × mọi iOS 15→26 đều có ít nhất tầng A.
+  - Tầng A = ngoại tuyến: bóc offset · sửa IPA · nhúng dylib · tự ký → không cần jailbreak.
+  - Thêm `noJBPaths` (4 đường + chỗ bấm trong app), `ExposureInfo` (mức "lộ kernel" + giải thích),
+    `explainBlocks` (6 mục giải thích "KHÔNG HỖ TRỢ"), `ratioText` (x/4 đường ngoại tuyến mở).
+  - `exportJSON` schema 2: khoá `grade` thay `support`, có `always_available` + bảng nghĩa A/B/C.
+- **`MatrixView.swift` viết lại**: khối "LUÔN DÙNG ĐƯỢC" (chạm là nhảy sang KERNEL / IPA LAB / HƯỚNG DẪN),
+  khối "CẦN MÔI TRƯỜNG" (mỗi dòng có "→ Thay bằng: …"), khối "LỘ KERNEL", nút mở `ExplainSheet`,
+  bảng A/B/C, và `onGo:` điều hướng thật qua `RootView`.
+- **`AimEngine.swift`**: câu chặn cuối cùng đổi từ "chưa có primitive kernel R/W — <headline>" thành
+  lời giải thích đúng: can thiệp lúc game chạy cần môi trường, 4 đường ngoại tuyến vẫn dùng được.
+- **`DashboardView.swift`**: ghi chú dưới nút OFF nói rõ công tắc chỉ nói về can thiệp lúc game chạy.
+- **`KernelView.swift`**: câu dẫn đổi sang "máy này dùng được tầng A/B/C" thay "lý do CÓ hay KHÔNG".
+- `project.yml` / `Info.plist`: 2.6.0, build 9.
+
+### Đã kiểm / chưa kiểm (2.6.0)
+- Đã chạy thật: `python3 tools/preflight.py` → OK, 0 lỗi 0 cảnh báo, 33 tệp Swift, 109 kiểu top-level.
+- Đã rà tay: `SupportItem` / `KernelSupportReport` / `PathGrade` khớp mọi call site; đã grep sạch
+  không còn tham chiếu `.cell(` / `cellNote` cũ; `AppSection` có đủ `.kernel` `.lab` `.guide`.
+- **Chưa build bằng Xcode** (máy này không có swiftc) → không nói "đã build thành công".
+
+---
+
+## Phiên bản trước: 2.5.0 (build 8)
 
 ### Vì sao có bản này
 Bản 2.4.0 bạn build ra **thiếu 2 màn**: `MA TRẬN KERNEL` và `QUẢN LÝ TỆP`.
