@@ -151,7 +151,7 @@ struct KernelView: View {
                        level: r.device == nil ? .idle : .ok,
                        note: "\(r.machine) · \(r.device?.soc ?? "—") · bootrom \(r.device?.checkm8 == true ? "checkm8" : "không có")")
 
-                ForEach(r.items.prefix(5)) { item in
+                ForEach(r.items.prefix(4)) { item in
                     HStack(spacing: 8) {
                         Text(item.verdict.glyph)
                             .font(.system(size: 11, weight: .heavy, design: .monospaced))
@@ -172,7 +172,7 @@ struct KernelView: View {
                     }
                 }
 
-                Text("Bảng đầy đủ \(KernelSupportMatrix.devices.count) thiết bị × iOS 15/16/17/18/26, bấm vào từng máy để xem lý do CÓ hay KHÔNG.")
+                Text("Máy này dùng được tầng \(r.grade.glyph) · \(r.ratioText). Bảng đầy đủ \(KernelSupportMatrix.devices.count) thiết bị × iOS 15/16/17/18/26 — mọi máy đều có ít nhất tầng A (ngoại tuyến, không cần JB).")
                     .font(.system(size: 10, weight: .regular, design: .rounded))
                     .foregroundColor(Neon.textDim)
                     .fixedSize(horizontal: false, vertical: true)

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct RootView: View {
 
@@ -34,6 +35,10 @@ struct RootView: View {
                 .animation(.spring(response: 0.34, dampingFraction: 0.86), value: menuOpen)
         }
         .animation(.easeInOut(duration: 0.2), value: menuOpen)
+        .onReceive(NotificationCenter.default.publisher(for: .pedinhiosOpenIPALab)) { _ in
+            section = .lab
+            menuOpen = false
+        }
         .sheet(isPresented: $showInfo) {
             InfoSheet()
                 .environmentObject(engine)
@@ -64,7 +69,8 @@ struct RootView: View {
             KernelView(onMenu: { toggleMenu(true) })
                 .environmentObject(OffsetCore.shared)
         case .matrix:
-            MatrixView(onMenu: { toggleMenu(true) })
+            MatrixView(onMenu: { toggleMenu(true) },
+                       onGo: { section = $0; menuOpen = false })
                 .environmentObject(OffsetCore.shared)
         case .system:
             SystemView(onMenu: { toggleMenu(true) })
