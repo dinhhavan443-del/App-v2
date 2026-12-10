@@ -9,28 +9,6 @@
 import Foundation
 import Combine
 
-/// Một mục nằm trong Bundle.main của chính ứng dụng PEDINHIOS.
-/// Đây chỉ là metadata để hiển thị; không đại diện cho tệp của ứng dụng khác.
-struct BundledAppFile: Identifiable, Hashable {
-    let relativePath: String
-    let name: String
-    let size: Int64
-    let isDirectory: Bool
-
-    var id: String { relativePath }
-    var ext: String { (name as NSString).pathExtension.lowercased() }
-
-    var kindText: String {
-        if isDirectory { return "Thư mục" }
-        return ext.isEmpty ? "Tệp" : ext.uppercased()
-    }
-
-    var sizeText: String {
-        if isDirectory { return "—" }
-        return ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
-    }
-}
-
 struct VaultFile: Identifiable, Hashable {
     let path: String
     let name: String
@@ -68,8 +46,6 @@ final class FileVault: ObservableObject {
 
     @Published private(set) var files: [VaultFile] = []
     @Published private(set) var lastMessage: String = ""
-    @Published private(set) var bundledFiles: [BundledAppFile] = []
-    @Published private(set) var bundleScanMessage: String = "Chưa quét gói ứng dụng."
 
     let root: URL
 
@@ -81,36 +57,6 @@ final class FileVault: ObservableObject {
     }
 
     var patchFiles: [VaultFile] { files.filter { $0.isPatch } }
-
-    /// Chỉ liệt kê tài nguyên nằm trong Bundle.main; không truy cập container ứng dụng khác.
-    func scanAppBundle() {
-        let rootURL = Bundle.main.bundleURL
-        let fm = FileManager.default
-        guard let enumerator = fm.enumerator(
-            at: rootURL,
-            includingPropertiesForKeys: [.isDirectoryKey, .fileSizeKey],
-            options: [.skipsHiddenFiles, .skipsPackageDescendants]
-        ) else {
-            bundledFiles = []
-            bundleScanMessage = "Không thể liệt kê tài nguyên của gói ứng dụng."
-            return
-        }
-
-        var found: [BundledAppFile] = []
-        for case let url as URL in enumerator {
-            let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey])
-            let relative = url.path.replacingOccurrences(of: rootURL.path + "/", with: "")
-            guard !relative.isEmpty else { continue }
-            found.append(BundledAppFile(
-                relativePath: relative,
-                name: url.lastPathComponent,
-                size: Int64(values?.fileSize ?? 0),
-                isDirectory: values?.isDirectory ?? false
-            ))
-        }
-        bundledFiles = found.sorted { $0.relativePath.localizedCaseInsensitiveCompare($1.relativePath) == .orderedAscending }
-        bundleScanMessage = "Đã quét \(found.count) mục trong Bundle.main. Đây là tài nguyên của PEDINHIOS, không phải tệp của game/ứng dụng khác."
-    }
 
     func reload() {
         let fm = FileManager.default
