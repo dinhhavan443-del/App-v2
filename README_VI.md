@@ -1,4 +1,4 @@
-# PEDINHIOS AIMLOCK v2.4.0 — Universal iOS (15 → 26)
+# PEDINHIOS AIMLOCK v2.5.0 — Universal iOS (15 → 26)
 
 Bản này được làm lại từ giao diện bạn gửi, giữ nguyên phong cách **Cyber Neon Pedinhios**,
 nhưng đổi hẳn nguyên tắc hoạt động: **app chỉ báo trạng thái thật**.
@@ -8,7 +8,34 @@ Cái gì iOS cho phép thì app chạy, cái gì iOS chặn thì app ghi rõ là
 
 ---
 
-## 1. Bản này có gì
+## 0. Bản 2.5.0 sửa gì (đọc mục này trước)
+
+Bản IPA `PEDINHIOS AIMLOCK_2.4.0.ipa` bạn gửi lên **không có** 2 màn `MA TRẬN KERNEL`
+và `QUẢN LÝ TỆP`. Không phải app hỏng — mà nguồn dùng để build **thiếu 2 tệp**:
+`Sources/Views/MatrixView.swift` và `Sources/Views/BrowserView.swift`.
+
+Lý do khó thấy: `project.yml` cho xcodegen quét cả thư mục `Sources`, nên **thiếu tệp thì nó
+im lặng bỏ qua**, build vẫn xanh, app vẫn ra, chỉ là mất màn. (Còn nếu build bằng
+`project.pbxproj` cũ thì lại fail, vì file đó có trỏ tới 2 tệp không tồn tại.)
+
+Bản 2.5.0 này:
+- trả lại đủ 2 màn (menu 12 mục);
+- vá 2 lỗi biên dịch thật: `zlib.inflate(...)` trong `ZipKit.swift`, `Darwin.access(...)` trong `FileBrowser.swift`;
+- thêm `tools/preflight.py` — chạy trước khi build, báo ngay nếu thiếu tệp / pbxproj trỏ tới tệp không có / ngoặc lệch / trùng tên kiểu;
+- CI có thêm bước kiểm tra **trong binary**: thiếu chuỗi `MA TRẬN KERNEL` hoặc `QUẢN LÝ TỆP` là fail, không xuất IPA.
+
+### Về chữ ký của file IPA bạn gửi
+File đó đã bị **một công cụ ký bên ngoài ký lại**: chứng chỉ team `DKQ38YTAK2`,
+entitlement `application-identifier = DKQ38YTAK2.app.brussels3024.kale7628`, trong khi
+`CFBundleIdentifier` vẫn là `com.pedinhios.aimlock`, và gói **không có `embedded.mobileprovision`**.
+Ba thứ đó lệch nhau nên iOS sẽ từ chối cài ("Unable to Install" / lỗi chữ ký), không liên quan code.
+
+Cách đúng: lấy IPA **chưa ký** do workflow xuất ra, rồi tự ký bằng **chứng chỉ của bạn**
+(Sideloadly / ESign / TrollStore) — đừng dùng lại bản đã bị ký bằng cert lạ.
+
+---
+
+## 0.1 Bản này có gì
 
 | Khu vực | Nội dung |
 |---|---|

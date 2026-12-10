@@ -1,6 +1,37 @@
 # STATUS
 
-## Phiên bản hiện tại: 2.4.0 (build 7)
+## Phiên bản hiện tại: 2.5.0 (build 8)
+
+### Vì sao có bản này
+Bản 2.4.0 bạn build ra **thiếu 2 màn**: `MA TRẬN KERNEL` và `QUẢN LÝ TỆP`.
+Nguyên nhân thật: gói nguồn dùng để build **không có** `Sources/Views/MatrixView.swift`
+và `Sources/Views/BrowserView.swift`, trong khi `project.yml` (xcodegen) chỉ quét cả thư mục
+`Sources` nên **thiếu file thì im lặng bỏ qua**, build vẫn xanh, app vẫn ra — chỉ là thiếu màn.
+(Nếu build bằng `project.pbxproj` cũ thì lại fail vì trỏ tới 2 file không tồn tại.)
+
+### Đã sửa trong 2.5.0
+- **Trả lại 2 màn bị thiếu**: `MatrixView.swift` (367 dòng) + `BrowserView.swift` (714 dòng),
+  `AppSection` 12 mục, `RootView` nối `.matrix` và `.browser`.
+- **2 lỗi biên dịch thật** (bản bạn build đã vá, bản 2.4 của mình chưa — nay gộp vào):
+  - `ZipKit.swift`: `inflate(...)` → `zlib.inflate(...)` (bị hàm `static func inflate` cùng tên che).
+  - `FileBrowser.swift`: `access(...)` → `Darwin.access(...)`.
+- **`tools/preflight.py` (mới)** — chặn đúng loại lỗi trên: thiếu tệp bắt buộc, `pbxproj` trỏ tới
+  tệp không tồn tại, tệp ".swift" không nằm trong Sources phase, ngoặc lệch, trùng tên top-level.
+- **CI**: thêm bước Preflight trước khi build, và sau khi build thì `grep` thẳng vào binary —
+  thiếu chuỗi `MA TRẬN KERNEL` hoặc `QUẢN LÝ TỆP` là **fail ngay**, không cho xuất IPA thiếu màn.
+- `project.yml` / `Info.plist` / `pbxproj`: 2.5.0, build 8.
+
+### Đã kiểm / chưa kiểm
+- Đã kiểm (chạy thật trên máy mình): `tools/preflight.py` → OK, 0 lỗi 0 cảnh báo;
+  33 tệp Swift, 105 kiểu top-level, 42 tham chiếu tệp trong `pbxproj` đều tồn tại;
+  đối chiếu tay API giữa `MatrixView` ↔ `KernelSupportMatrix`, `BrowserView` ↔ `FileBrowser` /
+  `AimEngine` / `Neon*` / `CapRow` / `ShareSheet` — khớp hết.
+- **Chưa build bằng Xcode** (máy này không có Xcode/swiftc) → **không** nói "đã build thành công".
+  Việc build để GitHub Actions làm; bước kiểm tra binary ở trên sẽ tự báo nếu còn thiếu màn.
+
+---
+
+## Phiên bản trước: 2.4.0 (build 7)
 
 ### Đã làm trong bản này — MA TRẬN KERNEL (không thêm phần tệp, đúng như bạn dặn)
 - **`Sources/Engine/KernelSupportMatrix.swift` (mới, 485 dòng)** — dữ liệu "kernel hỗ trợ thiết bị nào":
