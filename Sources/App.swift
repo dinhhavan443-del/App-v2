@@ -25,7 +25,14 @@ struct AimlockPedinhiosApp: App {
                 .onOpenURL { url in
                     // Mở tệp .3105 / .ipa / tệp dữ liệu từ Files → nhận vào kho rồi nạp lại gói.
                     _ = vault.importFiles(from: [url])
-                    engine.reloadPackages()
+
+                    // Gói .ipa thì đưa thẳng vào IPA LAB — đây là đường A, chạy được trên iOS không JB.
+                    if url.pathExtension.lowercased() == "ipa" {
+                        IPALab.shared.open(url)
+                        NotificationCenter.default.post(name: .pedinhiosOpenIPALab, object: nil)
+                    } else {
+                        engine.reloadPackages()
+                    }
                 }
         }
         .onChange(of: scenePhase) { phase in
@@ -40,4 +47,11 @@ struct AimlockPedinhiosApp: App {
             }
         }
     }
+}
+
+// MARK: - Thông báo nội bộ
+
+extension Notification.Name {
+    /// Mở gói .ipa từ Files → nhảy sang IPA LAB.
+    static let pedinhiosOpenIPALab = Notification.Name("pedinhios.open.ipalab")
 }

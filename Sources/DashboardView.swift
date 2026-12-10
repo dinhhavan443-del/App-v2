@@ -143,7 +143,7 @@ struct DashboardView: View {
                         }
                     }
 
-                    InlineNote(text: "Muốn có quyền thật thì cần môi trường cho phép (jailbreak hoặc công cụ có quyền hệ thống). Trên máy bị khoá, công tắc sẽ luôn trả về OFF chứ không báo sai.",
+                    InlineNote(text: "Công tắc này chỉ nói về việc can thiệp LÚC GAME ĐANG CHẠY. Máy không có môi trường thì nó luôn OFF — không phải app hỏng. 4 đường ngoại tuyến vẫn chạy được ngay: bóc offset · sửa IPA · nhúng dylib · tự ký (mở IPA LAB).",
                                icon: "lock.shield", tint: Neon.warn)
 
                     NeonButton(title: "XEM CHI TIẾT Ở MỤC HỆ THỐNG", icon: "cpu", tint: Neon.cyan) {
