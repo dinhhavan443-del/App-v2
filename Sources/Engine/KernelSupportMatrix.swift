@@ -2,22 +2,26 @@
 //  KernelSupportMatrix.swift
 //  PEDINHIOS AIMLOCK
 //
-//  Ma trận "kernel hỗ trợ những thiết bị nào" — dữ liệu tĩnh + đối chiếu với máy đang chạy.
+//  Ma trận "kernel hỗ trợ những thiết bị nào" — nhưng trả lời ĐÚNG câu hỏi:
+//  KHÔNG phải "máy này có jailbreak không", mà "MÁY NÀY DÙNG ĐƯỢC NHỮNG ĐƯỜNG NÀO".
 //
-//  Nguyên tắc:
+//  Vì sao đổi (v2.6.0):
+//    Bản cũ chỉ có ✓/~/✗ theo jailbreak → máy nào không JB cũng thành ✗, nhìn như app vô dụng,
+//    trong khi 4 đường ngoại tuyến (bóc offset · sửa IPA · nhúng dylib · tự ký) chạy được trên
+//    MỌI iOS 15 → 26, không cần jailbreak. Giờ mỗi ô là tầng A/B/C và không còn ô ✗ nào.
+//
+//  Nguyên tắc giữ nguyên:
 //    · Chỉ kết luận từ (machine id + iOS + build) THẬT của máy.
-//    · Máy không có trong bảng  ->  "CHƯA CÓ DỮ LIỆU", không đoán, không làm tròn lên.
-//    · Mỗi dòng đều ghi rõ DỰA VÀO CÁI GÌ (bootrom checkm8 / kfd / CoreTrust / palera1n / Dopamine).
-//    · Bảng là dữ liệu TĨNH, có ngày. Tool ngoài đời cập nhật thì bảng này cũ đi — app ghi ngày
-//      để bạn tự biết mức tin cậy, không giả vờ là "mới nhất".
+//    · Máy không có trong bảng -> "CHƯA CÓ DỮ LIỆU", không đoán.
+//    · Mỗi dòng ghi rõ DỰA VÀO CÁI GÌ (bootrom checkm8 / kfd / CoreTrust / palera1n / Dopamine).
+//    · Bảng là dữ liệu TĨNH, có ngày. Có đường thay thế thì ghi đường thay thế, không bỏ trống.
 //
 //  Đây là phần thông tin: nó KHÔNG mang exploit, KHÔNG bật được gì thêm.
-//  Nó chỉ trả lời đúng một câu: máy này có đường nào thật, và vì sao.
 //
 
 import Foundation
 
-// MARK: - Mức hỗ trợ
+// MARK: - Mức hỗ trợ một đường
 
 enum SupportVerdict: String, Codable {
     case yes
@@ -27,28 +31,79 @@ enum SupportVerdict: String, Codable {
 
     var glyph: String {
         switch self {
-        case .yes:          return "✓"
-        case .conditional:  return "~"
-        case .no:           return "✗"
-        case .unknown:      return "?"
+        case .yes: return "✓"
+        case .conditional: return "~"
+        case .no: return "✗"
+        case .unknown: return "?"
         }
     }
 
     var text: String {
         switch self {
-        case .yes:          return "CÓ"
-        case .conditional:  return "TÙY"
-        case .no:           return "KHÔNG"
-        case .unknown:      return "CHƯA RÕ"
+        case .yes: return "CÓ"
+        case .conditional: return "TÙY"
+        case .no: return "KHÔNG"
+        case .unknown: return "CHƯA RÕ"
+        }
+    }
+
+    /// "Không có đường này" KHÔNG tô đỏ như app hỏng — nó chỉ là một đường không mở trên máy này.
+    var level: Level {
+        switch self {
+        case .yes: return .ok
+        case .conditional: return .warn
+        case .no: return .idle
+        case .unknown: return .idle
+        }
+    }
+}
+
+// MARK: - Ba tầng đường đi (A / B / C)
+
+/// Câu trả lời đúng cho "máy này làm được gì":
+///   A = đường NGOẠI TUYẾN — luôn có, mọi iOS 15 → 26, không cần jailbreak.
+///   B = A + TrollStore (cài & chèn tweak vào app đã cài, không cần JB).
+///   C = A + jailbreak (can thiệp được lúc game đang chạy).
+enum PathGrade: String, Codable {
+    case offline
+    case troll
+    case jailbreak
+
+    var glyph: String {
+        switch self {
+        case .offline: return "A"
+        case .troll: return "B"
+        case .jailbreak: return "C"
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .offline: return "A · NGOẠI TUYẾN"
+        case .troll: return "B · NGOẠI TUYẾN + TROLLSTORE"
+        case .jailbreak: return "C · CÓ MÔI TRƯỜNG JAILBREAK"
         }
     }
 
     var level: Level {
         switch self {
-        case .yes:          return .ok
-        case .conditional:  return .warn
-        case .no:           return .bad
-        case .unknown:      return .idle
+        case .offline: return .ok
+        case .troll: return .warn
+        case .jailbreak: return .ok
+        }
+    }
+
+    var meaning: String {
+        switch self {
+        case .offline:
+            return "Dùng được ngay, không cần jailbreak: bóc offset từ kernelcache, sửa gói IPA, "
+                + "nhúng dylib, tự ký. Chỉ KHÔNG can thiệp được lúc game đang chạy."
+        case .troll:
+            return "Như A, cộng thêm TrollStore: cài IPA không cần chứng chỉ và chèn tweak vào app đã cài. "
+                + "Vẫn không có kernel R/W."
+        case .jailbreak:
+            return "Như A, cộng thêm môi trường jailbreak: can thiệp được vào tiến trình game — "
+                + "nhưng vẫn cần bảng offset đúng build FF của bạn."
         }
     }
 }
@@ -60,6 +115,27 @@ struct SupportItem: Identifiable {
     let title: String
     let verdict: SupportVerdict
     let tool: String
+    let note: String
+    /// true = đường này cần môi trường đặc biệt (JB / TrollStore / kernel primitive).
+    let needsEnvironment: Bool
+    /// Đường thay thế thật sự dùng được khi đường này không mở.
+    let fallback: String
+}
+
+// MARK: - Đường luôn có
+
+struct NoJBPath: Identifiable {
+    let id: String
+    let title: String
+    let what: String
+    let route: String
+}
+
+// MARK: - Mức "lộ kernel"
+
+struct ExposureInfo {
+    let title: String
+    let level: Level
     let note: String
 }
 
@@ -84,10 +160,23 @@ struct KernelSupportReport {
     let ios: String
     let build: String
     let items: [SupportItem]
+    let noJBPaths: [NoJBPath]
+    let exposure: ExposureInfo
+    let grade: PathGrade
     let headline: String
     let headlineLevel: Level
     let dataDate: String
     let disclaimer: String
+
+    var envItems: [SupportItem] { items.filter { $0.needsEnvironment } }
+    var offlineItems: [SupportItem] { items.filter { !$0.needsEnvironment } }
+    var envOpen: Int { envItems.filter { $0.verdict == .yes }.count }
+
+    /// "3/3 đường ngoại tuyến mở, 0/3 đường cần môi trường"
+    var ratioText: String {
+        "\(offlineItems.filter { $0.verdict == .yes }.count)/\(offlineItems.count) đường ngoại tuyến · "
+            + "\(envOpen)/\(envItems.count) đường cần môi trường"
+    }
 }
 
 // MARK: - Ma trận
@@ -99,7 +188,8 @@ enum KernelSupportMatrix {
 
     static let disclaimer =
         "Bảng là dữ liệu tĩnh, chốt ở thời điểm ghi trên. Công cụ ngoài đời (TrollStore, palera1n, Dopamine, kfd…) "
-        + "cập nhật liên tục nên bảng này có thể cũ hơn thực tế. App không tự tải bảng mới và không hứa thay đổi theo."
+        + "cập nhật liên tục nên bảng này có thể cũ hơn thực tế. App không tự tải bảng mới và không hứa thay đổi theo. "
+        + "Ô A/B/C nói CÓ ĐƯỜNG nào, không hứa tỉ lệ thành công."
 
     // MARK: Cửa sổ phiên bản
 
@@ -236,6 +326,7 @@ enum KernelSupportMatrix {
         devices.first { $0.machine.caseInsensitiveCompare(machine) == .orderedSame }
     }
 
+
     // MARK: Phiên bản
 
     static func parse(_ ios: String) -> (major: Int, minor: Int, patch: Int) {
@@ -245,23 +336,140 @@ enum KernelSupportMatrix {
                 parts.count > 2 ? parts[2] : 0)
     }
 
+    // MARK: - 4 đường LUÔN có (không phụ thuộc jailbreak)
+
+    static let noJBPaths: [NoJBPath] = [
+        NoJBPath(
+            id: "kerneldump",
+            title: "Bóc offset từ kernelcache",
+            what: "Đọc thẳng tệp kernelcache đúng build, tách Mach-O, lấy offset symbol / gadget thật rồi trừ slide KASLR. "
+                + "Chỉ là đọc một tệp bạn tự mở — iOS không chặn được.",
+            route: "Menu → KERNEL / OFFSET"
+        ),
+        NoJBPath(
+            id: "ipapatch",
+            title: "Sửa gói IPA ngoại tuyến",
+            what: "Mở .ipa, xem Payload/ · Frameworks/ · Assets.car, sửa byte hex/UTF-8 trong binary hoặc asset, ghi ra gói mới. "
+                + "Đang sửa tệp trên máy bạn nên không cần quyền hệ thống.",
+            route: "Menu → IPA LAB"
+        ),
+        NoJBPath(
+            id: "ipainject",
+            title: "Nhúng dylib vào gói + xuất IPA",
+            what: "Chèn LC_LOAD_DYLIB vào từng kiến trúc arm64 (fat binary xử lý riêng từng slice), nới header nếu thiếu chỗ, "
+                + "xuất .ipa chưa ký.",
+            route: "Menu → IPA LAB"
+        ),
+        NoJBPath(
+            id: "sign",
+            title: "Ký và cài bằng chứng chỉ của bạn",
+            what: "Sideloadly / ESign / AltStore / TrollStore. Bước này nằm ngoài app, không phụ thuộc iOS nào.",
+            route: "README_VI.md · mục ký & cài"
+        )
+    ]
+
+    // MARK: - Mức lộ kernel của máy đang chạy
+
+    static func exposure(device: DeviceRecord?, ios: String) -> ExposureInfo {
+        let v = parse(ios)
+        if let d = device, d.checkm8 {
+            return ExposureInfo(
+                title: "LỘ QUA BOOTROM · VĨNH VIỄN",
+                level: .ok,
+                note: "\(d.soc) nằm trong dải checkm8 (A5–A11). Lỗi ở bootrom nên Apple KHÔNG vá được bằng bản iOS. "
+                    + "Kernel đọc/ghi được ở mọi iOS trong giới hạn của tool — đây chính là những máy hiện C trong bảng. "
+                    + "Vẫn cần tool chạy từ máy tính mỗi lần khởi động lại."
+            )
+        }
+        if kfdWindow.contains(v.major, v.minor) {
+            return ExposureInfo(
+                title: "LỘ TẠM THỜI · QUA PHẦN MỀM",
+                level: .warn,
+                note: "iOS \(ios) nằm trong cửa sổ kfd \(kfdWindow.text): đọc kernel từ userland được. "
+                    + "Nhưng đây là lỗi phần mềm — chỉ đúng bản trong cửa sổ, Apple vá ở bản sau. "
+                    + "App không nhúng exploit sẵn, nên đây là thông tin chứ không phải nút bấm."
+            )
+        }
+        return ExposureInfo(
+            title: "KHÔNG LỘ · KERNEL VẪN KÍN",
+            level: .idle,
+            note: "iOS \(ios) trên \(device?.name ?? "máy này") không có đường đọc kernel công khai. "
+                + "Không phải app hỏng — chỉ là tầng kernel không mở. Đường ngoại tuyến (A) vẫn dùng được đủ 4 bước: "
+                + "bóc offset · sửa IPA · nhúng dylib · tự ký."
+        )
+    }
+
+    // MARK: - Tầng đường đi
+
+    static func jailbreakAvailable(_ dev: DeviceRecord, _ major: Int, _ minor: Int) -> Bool {
+        if dev.checkm8 && palera1nWindow.contains(major, minor) { return true }
+        if dev.arch == "arm64e" && dopamineWindow.contains(major, minor) { return true }
+        return false
+    }
+
+    static func grade(device: DeviceRecord?, ios: String, build: String) -> PathGrade {
+        let v = parse(ios)
+        guard let dev = device else { return .offline }
+        if jailbreakAvailable(dev, v.major, v.minor) { return .jailbreak }
+        if trollStoreSupported(major: v.major, minor: v.minor, build: build) { return .troll }
+        return .offline
+    }
+
     // MARK: Đánh giá máy đang chạy
 
     static func report(machine: String, ios: String, build: String) -> KernelSupportReport {
         let v = parse(ios)
         let dev = device(machine)
+        let g = grade(device: dev, ios: ios, build: build)
+        let jb = dev.map { jailbreakAvailable($0, v.major, v.minor) } ?? false
+        let troll = trollStoreSupported(major: v.major, minor: v.minor, build: build)
 
-        // 1. Bóc offset từ kernelcache (thuần đọc tệp — không cần quyền hệ thống)
+        // ── Nhóm 1: LUÔN CÓ (không cần jailbreak) ────────────────────────────
+
         let offsetItem = SupportItem(
             id: "offset",
             title: "Bóc offset từ kernelcache",
             verdict: .yes,
             tool: "Mach-O parser trong app",
             note: "Chỉ cần tệp kernelcache đúng build. Không cần jailbreak, không cần kernel R/W. "
-                + "Bản kernelcache nén kiểu mới app sẽ báo không bóc được chứ không đoán số."
+                + "Bản kernelcache nén kiểu mới app sẽ báo không bóc được chứ không đoán số.",
+            needsEnvironment: false,
+            fallback: "—"
         )
 
-        // 2. kfd — đọc kernel từ userland
+        let patchItem = SupportItem(
+            id: "ipapatch",
+            title: "Sửa byte trong gói IPA",
+            verdict: .yes,
+            tool: "IPA LAB · Zip + Mach-O",
+            note: "Mở .ipa bằng Files rồi sửa tại chỗ. Đây là tệp trên máy bạn — không xin quyền của app khác.",
+            needsEnvironment: false,
+            fallback: "—"
+        )
+
+        let injectItem = SupportItem(
+            id: "ipainject",
+            title: "Nhúng dylib vào gói IPA",
+            verdict: .yes,
+            tool: "IPA LAB · LC_LOAD_DYLIB",
+            note: "Thêm lệnh load vào từng kiến trúc arm64, tự nới header nếu thiếu chỗ, xuất .ipa chưa ký.",
+            needsEnvironment: false,
+            fallback: "—"
+        )
+
+        let signItem = SupportItem(
+            id: "sign",
+            title: "Ký & cài IPA đã patch",
+            verdict: .yes,
+            tool: "Sideloadly / ESign / AltStore / TrollStore",
+            note: "Luôn làm được. Chứng chỉ cá nhân: 7 ngày phải ký lại, tối đa 3 app. "
+                + "IPA LAB xuất gói chưa ký, phần ký nằm ngoài app.",
+            needsEnvironment: false,
+            fallback: "—"
+        )
+
+        // ── Nhóm 2: CẦN MÔI TRƯỜNG ───────────────────────────────────────────
+
         let kfdOK = kfdWindow.contains(v.major, v.minor) && dev != nil
         let kfdItem = SupportItem(
             id: "kfd",
@@ -270,105 +478,93 @@ enum KernelSupportMatrix {
             tool: "kfd (kernel file descriptor)",
             note: kfdOK
                 ? "iOS \(ios) nằm trong cửa sổ kfd \(kfdWindow.text). Vẫn phải tự chạy primitive — app không nhúng sẵn."
-                : "iOS \(ios) nằm ngoài cửa sổ kfd \(kfdWindow.text) → không có primitive đọc kernel từ userland."
+                : "iOS \(ios) nằm ngoài cửa sổ kfd \(kfdWindow.text) → chưa có primitive đọc kernel từ userland. "
+                    + "Không ảnh hưởng 4 đường ngoại tuyến ở trên.",
+            needsEnvironment: true,
+            fallback: "Bóc offset từ kernelcache đúng build (đường A) — vẫn ra số thật, chỉ không đọc được kernel đang chạy."
         )
-
-        // 3. Jailbreak
-        let checkm8JA = (dev?.checkm8 ?? false) && palera1nWindow.contains(v.major, v.minor)
-        let dopamineJA = dev?.arch == "arm64e" && dopamineWindow.contains(v.major, v.minor)
-        let troll = trollStoreSupported(major: v.major, minor: v.minor, build: build)
 
         var jailVerdict: SupportVerdict = .no
         var jailTool = "—"
-        var jailNote = "iOS \(ios) trên \(dev?.name ?? machine) không có jailbreak công khai trong dữ liệu \(dataDate)."
+        var jailNote = "iOS \(ios) trên \(dev?.name ?? machine) không có jailbreak công khai trong dữ liệu \(dataDate). "
+            + "Không sao — 4 đường ngoại tuyến vẫn nguyên."
 
-        if checkm8JA {
+        if jb, let d = dev {
             jailVerdict = .yes
-            jailTool = "palera1n (bootrom checkm8)"
-            jailNote = "\(dev?.soc ?? "SoC") thuộc dải checkm8 và iOS \(ios) nằm trong cửa sổ palera1n \(palera1nWindow.text). "
-                + "Cần máy tính để boot, mỗi lần khởi động lại phải chạy lại."
-        } else if dopamineJA {
-            jailVerdict = .yes
-            jailTool = "Dopamine (rootless)"
-            jailNote = "iOS \(ios) nằm trong cửa sổ Dopamine \(dopamineWindow.text). Bản rootless: tweak phải là rootless."
+            if d.checkm8 {
+                jailTool = "palera1n (bootrom checkm8)"
+                jailNote = "\(d.soc) thuộc dải checkm8 và iOS \(ios) nằm trong cửa sổ palera1n \(palera1nWindow.text). "
+                    + "Cần máy tính để boot, mỗi lần khởi động lại phải chạy lại."
+            } else {
+                jailTool = "Dopamine (rootless)"
+                jailNote = "iOS \(ios) nằm trong cửa sổ Dopamine \(dopamineWindow.text). Bản rootless: tweak phải là rootless."
+            }
         } else if dev == nil {
             jailVerdict = .unknown
-            jailTool = "—"
             jailNote = "Mã máy \(machine) không có trong bảng nên app không kết luận — không đoán."
         }
 
-        let jailItem = SupportItem(id: "jailbreak", title: "Jailbreak", verdict: jailVerdict, tool: jailTool, note: jailNote)
+        let jailItem = SupportItem(id: "jailbreak", title: "Jailbreak", verdict: jailVerdict,
+                                   tool: jailTool, note: jailNote,
+                                   needsEnvironment: true,
+                                   fallback: "Không cần JB vẫn patch và cài được IPA (đường A).")
 
-        // 4. Kernel R/W — cần primitive sau khi đã có môi trường
         let kernelItem = SupportItem(
             id: "kernelrw",
             title: "Ghi kernel (R/W)",
-            verdict: jailVerdict,
-            tool: jailVerdict == .yes ? "PPL bypass của bản jailbreak" : "—",
-            note: jailVerdict == .yes
+            verdict: jb ? .yes : (dev == nil ? .unknown : .no),
+            tool: jb ? "PPL bypass của bản jailbreak" : "—",
+            note: jb
                 ? "Có môi trường jailbreak là điều kiện cần. Vẫn phải có module primitive tương ứng đúng build."
                 : "Không có jailbreak → không có đường ghi kernel. TrollStore một mình KHÔNG cho kernel R/W "
-                    + "(nó chỉ lách kiểm tra chữ ký), nên đừng tin app nào nói ngược lại."
+                    + "(nó chỉ lách kiểm tra chữ ký), nên đừng tin app nào nói ngược lại.",
+            needsEnvironment: true,
+            fallback: "Sửa tĩnh trong gói IPA (đường A) — không cần ghi kernel."
         )
 
-        // 5. TrollStore
-        let trollItem = SupportItem(
-            id: "trollstore",
-            title: "TrollStore",
-            verdict: troll ? .yes : (dev == nil ? .unknown : .no),
-            tool: "CoreTrust (CVE-2023-41991)",
-            note: troll
-                ? "iOS \(ios)\(v.major == 16 && v.minor == 7 ? " build \(build)" : "") nằm trong dải hỗ trợ TrollStore."
-                : "iOS \(ios) nằm ngoài dải TrollStore (14.0–15.4.1 / 15.5–16.6.1 / 16.7 RC 20H18 / 17.0). "
-                    + "16.7.1 trở lên và 18.x không có."
-        )
+        // ── Đường can thiệp lúc game đang chạy (đây là chỗ hay bị hiểu thành "app vô dụng") ──
 
-        // 6. Can thiệp vào tiến trình game
         var procVerdict: SupportVerdict = .no
-        var procNote = "Không có môi trường nào cho phép gắn vào tiến trình \(gameName) trên build này. "
-            + "Trên máy này app sẽ hiện KHÔNG KHẢ DỤNG và khoá nút — đúng như bạn yêu cầu, không giả vờ."
-        if jailVerdict == .yes {
+        var procTool = "task_for_pid + inject"
+        var procNote = "iOS \(ios) trên máy này không cho app gắn vào tiến trình \(gameName). "
+            + "Đây là giới hạn của iOS, KHÔNG phải app thiếu tính năng: mọi app ký thường đều bị chặn như nhau. "
+            + "Đường thay thế thật: sửa gói IPA trong IPA LAB rồi cài lại."
+        if jb {
             procVerdict = .conditional
             procNote = "Có môi trường jailbreak. Còn thiếu: bảng offset đúng build FF của bạn + module hook. "
                 + "Có đủ hai thứ đó mới gọi là chạy thật."
         } else if troll {
             procVerdict = .conditional
-            procNote = "TrollStore cho đọc/ghi được nhiều chỗ hơn app thường, nhưng task_for_pid vẫn bị chặn "
-                + "nếu không có kernel primitive. Vì vậy đây chỉ là TÙY, không phải CÓ."
+            procTool = "TrollStore + inject vào app đã cài"
+            procNote = "Có TrollStore: chèn dylib vào app đã cài được, không cần JB. "
+                + "Nhưng task_for_pid vẫn bị chặn → đây là TÙY, không phải CÓ."
         } else if dev == nil {
             procVerdict = .unknown
             procNote = "Chưa có dữ liệu cho mã máy \(machine)."
         }
         let procItem = SupportItem(id: "process", title: "Gắn vào tiến trình \(gameName)",
-                                   verdict: procVerdict, tool: "task_for_pid + inject", note: procNote)
+                                   verdict: procVerdict, tool: procTool, note: procNote,
+                                   needsEnvironment: true,
+                                   fallback: "IPA LAB: nhúng dylib vào gói → xuất IPA → tự ký → cài (đường A).")
 
-        // 7. Ký IPA — luôn làm được, không phụ thuộc máy
-        let signItem = SupportItem(
-            id: "sign",
-            title: "Ký & cài IPA đã patch",
-            verdict: .yes,
-            tool: "Sideloadly / ESign / TrollStore",
-            note: "Luôn làm được. Chứng chỉ cá nhân: 7 ngày phải ký lại, tối đa 3 app. "
-                + "IPA LAB xuất gói chưa ký, phần ký nằm ngoài app."
-        )
+        let items = [offsetItem, patchItem, injectItem, signItem, kfdItem, jailItem, kernelItem, procItem]
 
-        let items = [offsetItem, kfdItem, jailItem, kernelItem, trollItem, procItem, signItem]
+        // ── Kết luận đầu trang ──────────────────────────────────────────────
 
-        // Kết luận đầu trang
-        var headline: String
-        var level: Level
-        if jailVerdict == .yes {
-            headline = "CÓ ĐƯỜNG — nhưng vẫn cần offset đúng build"
-            level = .ok
-        } else if troll {
-            headline = "CHỈ MỞ RỘNG ĐƯỢC QUYỀN ĐỌC — chưa can thiệp được tiến trình game"
+        let headline: String
+        var level: Level = .ok
+
+        switch g {
+        case .jailbreak:
+            headline = "ĐỦ 4 ĐƯỜNG NGOẠI TUYẾN + CÓ MÔI TRƯỜNG JB"
+        case .troll:
+            headline = "4 ĐƯỜNG NGOẠI TUYẾN + TROLLSTORE"
+        case .offline:
+            headline = "4 ĐƯỜNG NGOẠI TUYẾN — DÙNG ĐƯỢC NGAY, KHÔNG CẦN JB"
+        }
+
+        if dev == nil {
             level = .warn
-        } else if dev == nil {
-            headline = "CHƯA CÓ DỮ LIỆU CHO MÁY NÀY"
-            level = .idle
-        } else {
-            headline = "KHÔNG CÓ ĐƯỜNG can thiệp trong game trên build này"
-            level = .bad
         }
 
         return KernelSupportReport(
@@ -377,7 +573,10 @@ enum KernelSupportMatrix {
             ios: ios,
             build: build,
             items: items,
-            headline: headline,
+            noJBPaths: noJBPaths,
+            exposure: exposure(device: dev, ios: ios),
+            grade: g,
+            headline: dev == nil ? "4 ĐƯỜNG NGOẠI TUYẾN VẪN DÙNG ĐƯỢC · MÁY CHƯA CÓ TRONG BẢNG" : headline,
             headlineLevel: level,
             dataDate: dataDate,
             disclaimer: disclaimer
@@ -397,54 +596,113 @@ enum KernelSupportMatrix {
         return trollStoreWindows.contains { $0.contains(major, minor) }
     }
 
-    /// Ô trong bảng: thiết bị này ở iOS lớn này thì có đường nào.
-    static func cell(device: DeviceRecord, iosMajor: Int) -> SupportVerdict {
-        switch iosMajor {
-        case 15:
-            if device.checkm8 { return .yes }                       // palera1n
-            if device.arch == "arm64e" { return .yes }              // Dopamine 15.0–15.8
-            return .unknown
-        case 16:
-            if device.checkm8 { return .yes }                       // palera1n
-            if device.arch == "arm64e" { return .conditional }      // 16.0–16.6.1 được, 16.7+ không
-            return .unknown
-        case 17:
-            if device.checkm8 { return .yes }                       // palera1n 17.x
-            return .no                                              // A12+: không có
-        case 18:
-            if device.checkm8 { return .conditional }               // palera1n, phụ thuộc bản
-            return .no
-        case 26:
-            return .unknown                                         // chưa có dữ liệu công khai
-        default:
-            return .unknown
+    /// Ô trong bảng: KHÔNG còn ✗. Mọi máy × mọi iOS đều có ít nhất tầng A.
+    static func grade(device: DeviceRecord, iosMajor: Int) -> PathGrade {
+        if device.checkm8 && palera1nWindow.contains(iosMajor, 0) { return .jailbreak }
+        if device.arch == "arm64e" && dopamineWindow.contains(iosMajor, 0) { return .jailbreak }
+        if trollStoreWindows.contains(where: { $0.contains(iosMajor, 0) }) { return .troll }
+        return .offline
+    }
+
+    /// true = tầng này CHỈ đúng một phần dòng iOS đó (ví dụ iOS 16 chỉ tới 16.6, 16.7+ thì không).
+    /// Có cờ này để app không ghi một đằng rồi máy bạn lại khác.
+    static func gradePartial(device: DeviceRecord, iosMajor: Int) -> Bool {
+        // Dopamine: 15.0–16.6 → iOS 15 trọn vẹn, iOS 16 chỉ tới .6
+        if device.arch == "arm64e" && dopamineWindow.contains(iosMajor, 0) && iosMajor == 16 { return true }
+        // TrollStore: 16.7 chỉ đúng bản RC 20H18; 17 chỉ đúng 17.0
+        if trollStoreWindows.contains(where: { $0.contains(iosMajor, 0) }) && iosMajor >= 16 { return true }
+        // palera1n trên 18.x phụ thuộc bản palera1n
+        if device.checkm8 && iosMajor >= 18 { return true }
+        return false
+    }
+
+    /// Vì sao ô đó ở tầng đó — viết bằng lời, không mã hoá, nói rõ dải con.
+    static func gradeNote(device: DeviceRecord, iosMajor: Int) -> String {
+        switch grade(device: device, iosMajor: iosMajor) {
+        case .jailbreak:
+            if device.checkm8 {
+                if iosMajor >= 18 {
+                    return "A + C*: \(device.soc) có checkm8, palera1n chạy được trên iOS \(iosMajor).x nhưng tùy bản palera1n — "
+                        + "phải thử, không hứa trước. Tầng A không phụ thuộc gì, luôn dùng được."
+                }
+                return "A + C: \(device.soc) có checkm8 và iOS \(iosMajor).x nằm trong cửa sổ palera1n → có JB. "
+                    + "Can thiệp được lúc game chạy, nhưng cần offset đúng build."
+            }
+            if iosMajor == 16 {
+                return "A + C*: iOS 16 chỉ có JB ở 16.0–16.6.1 (Dopamine). Từ 16.7 trở lên — như 16.7.16 — "
+                    + "dòng này tụt về tầng A. Đây chính là lý do máy bạn hiện A chứ không phải C."
+            }
+            return "A + C: iOS 15.x nằm trong cửa sổ Dopamine \(dopamineWindow.text) → có JB rootless. "
+                + "Cần offset đúng build mới hook được."
+        case .troll:
+            if iosMajor == 17 {
+                return "A + B*: chỉ 17.0 nằm trong dải TrollStore. Từ 17.1 trở lên Apple đã vá → chỉ còn tầng A."
+            }
+            if iosMajor == 16 {
+                return "A + B*: 16.0–16.6.1 có TrollStore; 16.7 chỉ đúng bản RC 20H18. Bản thường 16.7.x → chỉ còn tầng A."
+            }
+            return "A + B: iOS \(iosMajor).x nằm trong dải TrollStore → cài IPA không cần chứng chỉ, "
+                + "chèn tweak vào app đã cài. Không có kernel R/W."
+        case .offline:
+            if device.checkm8 {
+                return "A: bóc offset · sửa IPA · nhúng dylib · tự ký — luôn dùng được. "
+                    + "iOS \(iosMajor).x nằm ngoài cửa sổ palera1n nên chưa có JB cho bản này."
+            }
+            return "A: bóc offset · sửa IPA · nhúng dylib · tự ký — dùng được ngay, không cần JB. "
+                + "iOS \(iosMajor).x không có môi trường nào cho kernel, nên chỉ không can thiệp được lúc game đang chạy."
         }
     }
 
-    static func cellNote(device: DeviceRecord, iosMajor: Int) -> String {
-        switch iosMajor {
-        case 15:
-            if device.checkm8 { return "palera1n trên \(device.soc) (checkm8)." }
-            if device.arch == "arm64e" { return "Dopamine rootless 15.0–15.8." }
-            return "Không có dữ liệu."
-        case 16:
-            if device.checkm8 { return "palera1n trên \(device.soc) (checkm8)." }
-            if device.arch == "arm64e" {
-                return "16.0–16.6.1: Dopamine / kfd. Từ 16.7 trở đi: không còn (chỉ 16.7 RC 20H18 có TrollStore)."
-            }
-            return "Không có dữ liệu."
-        case 17:
-            if device.checkm8 { return "palera1n trên checkm8 vẫn chạy 17.x." }
-            return "A12 trở lên: không có jailbreak/kfd công khai trên 17.x."
-        case 18:
-            if device.checkm8 { return "palera1n 18.x — phụ thuộc bản palera1n, cần máy tính để boot." }
-            return "A12 trở lên: chỉ ký IPA + patch gói, không có kernel primitive."
-        case 26:
-            return "Chưa có dữ liệu công khai tính đến \(dataDate)."
-        default:
-            return "Không có dữ liệu."
-        }
+    // MARK: - Giải thích "KHÔNG HỖ TRỢ" cho người dùng
+
+    struct ExplainBlock: Identifiable {
+        let id: String
+        let title: String
+        let body: String
     }
+
+    static let explainBlocks: [ExplainBlock] = [
+        ExplainBlock(
+            id: "what",
+            title: "「KHÔNG HỖ TRỢ」 chỉ nói về MỘT đường",
+            body: "Trước đây bảng chỉ trả lời một câu: “iOS này có jailbreak không?”. Không có jailbreak thì nó ghi KHÔNG — "
+                + "nhìn như app vô dụng trên máy bạn. Nhưng app có 7 đường khác nhau; trong đó 4 đường KHÔNG cần "
+                + "jailbreak và không phụ thuộc phiên bản iOS. Giờ bảng ghi theo tầng A/B/C để bạn thấy đúng cái đang dùng được."
+        ),
+        ExplainBlock(
+            id: "a",
+            title: "Tầng A — ngoại tuyến (mọi iOS 15 → 26)",
+            body: "Bóc offset từ kernelcache đúng build · sửa byte trong gói IPA · nhúng dylib vào gói · tự ký và cài. "
+                + "Bốn việc này chỉ đụng vào tệp trên máy bạn, iOS không có lý do gì chặn. "
+                + "Đổi lại: bạn sửa gói TRƯỚC khi cài, không sửa được lúc game đang chạy."
+        ),
+        ExplainBlock(
+            id: "b",
+            title: "Tầng B — thêm TrollStore",
+            body: "Cài IPA không cần chứng chỉ, chèn tweak vào app đã cài. Có trên một số dải iOS nhất định. "
+                + "Vẫn KHÔNG có kernel R/W — ai nói TrollStore đọc được kernel là nói sai."
+        ),
+        ExplainBlock(
+            id: "c",
+            title: "Tầng C — thêm jailbreak",
+            body: "Chỉ có khi máy thuộc dải checkm8 (A5–A11) hoặc iOS nằm trong cửa sổ Dopamine (15.0–16.6). "
+                + "Đây là tầng duy nhất can thiệp được vào tiến trình game — và vẫn cần bảng offset đúng build FF của bạn."
+        ),
+        ExplainBlock(
+            id: "exposure",
+            title: "“Lộ kernel” là gì",
+            body: "Kernel là lõi của iOS. “Lộ” = có đường đọc/ghi vào lõi đó. Có 2 kiểu: "
+                + "① qua bootrom checkm8 (A5–A11) — lỗi ở phần cứng, Apple không vá được, nên lộ vĩnh viễn; "
+                + "② qua lỗi phần mềm (kfd, iOS 14.0–16.6) — chỉ đúng bản đó, bản sau Apple vá. "
+                + "Máy không lộ kernel thì không phải máy hỏng: vẫn dùng tầng A bình thường, chỉ là lõi vẫn kín."
+        ),
+        ExplainBlock(
+            id: "honest",
+            title: "App không hứa thay phần cứng",
+            body: "Không app nào biến A12 thành checkm8 được, và không app nào tự tạo ra offset thật khi chưa có kernelcache "
+                + "đúng build. Chỗ nào thiếu, app ghi thiếu — đó là lý do các dòng có thể hiện ✗ mà app vẫn chạy đúng việc."
+        )
+    ]
 
     // MARK: - Xuất bảng
 
@@ -460,16 +718,26 @@ enum KernelSupportMatrix {
             ]
             var cells: [String: String] = [:]
             for major in matrixColumns {
-                cells["iOS\(major)"] = cell(device: d, iosMajor: major).rawValue
+                let g = grade(device: d, iosMajor: major)
+                cells["iOS\(major)"] = g.rawValue + (gradePartial(device: d, iosMajor: major) ? "*" : "")
             }
-            row["support"] = cells
+            row["grade"] = cells
+            row["partial"] = matrixColumns.reduce(into: [String: Bool]()) { dict, major in
+                dict["iOS\(major)"] = gradePartial(device: d, iosMajor: major)
+            }
             rows.append(row)
         }
         let root: [String: Any] = [
-            "schema": 1,
+            "schema": 2,
             "data_date": dataDate,
             "game": gameName,
             "columns": matrixColumns,
+            "grades": [
+                "A": "ngoại tuyến — luôn có, không cần jailbreak",
+                "B": "A + TrollStore",
+                "C": "A + jailbreak"
+            ],
+            "always_available": noJBPaths.map { ["id": $0.id, "title": $0.title, "route": $0.route] },
             "windows": [
                 "trollstore": trollStoreWindows.map { $0.text },
                 "trollstore_build_special": trollStoreBuildSpecial,
@@ -483,3 +751,4 @@ enum KernelSupportMatrix {
         return try? JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
     }
 }
+

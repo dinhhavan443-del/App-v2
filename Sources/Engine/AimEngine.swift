@@ -147,7 +147,8 @@ final class AimEngine: ObservableObject {
             let support = KernelSupportMatrix.report(machine: offsets.build.machine,
                                                      ios: offsets.build.ios,
                                                      build: offsets.build.build)
-            out.append("Máy chưa có primitive kernel R/W trên iOS \(offsets.build.ios) — \(support.headline.lowercased())")
+            out.append("CAN THIỆP LÚC GAME CHẠY cần môi trường — máy này tầng \(support.grade.glyph). "
+                       + "Không phải app hỏng: 4 đường ngoại tuyến vẫn dùng được, mở IPA LAB để patch gói.")
         }
         return out
     }
