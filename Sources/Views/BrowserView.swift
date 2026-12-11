@@ -251,7 +251,7 @@ struct BrowserView: View {
                     }
                     NeonButton(title: "ĐẶT LÀM ĐÍCH PATCH", icon: "target", tint: Neon.ok) {
                         engine.patchTargetPath = browser.path
-                        browser.lastMessage = "Đã đặt đích patch: \(browser.path)"
+                        browser.lastMessage =("Đã đặt đích patch: \(browser.path)")
                     }
                 }
 
