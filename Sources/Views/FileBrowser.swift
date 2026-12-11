@@ -607,7 +607,7 @@ final class FileBrowser: ObservableObject {
         switch bid {
         case "com.dts.freefireth":  return "Free Fire"
         case "com.dts.freefiremax": return "Free Fire MAX"
-        case "com.dts.freefiresg":  return "Free Fire SG"
+        case "com.garena.ffvn":  return "Free Fire VN"
         default: return bid
         }
     }
