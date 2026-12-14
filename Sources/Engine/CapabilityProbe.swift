@@ -53,7 +53,7 @@ struct CapabilitySnapshot {
     var sandboxEscaped: Bool = false
     var taskForPid: Bool = false
     var kernelRW: Bool = false
-    var kernelNote: String = "Cần module exploit riêng. App không mang exploit bên trong."
+    var kernelNote: String = "Không có API công khai cho app thường đọc/ghi bộ nhớ kernel trực tiếp. Kernel R/W được giữ KHÔNG nếu không có primitive đã xác minh."
     var installs: [String: InstallState] = [:]
     var containers: [String: String] = [:]
     var probedAt: Date?
@@ -113,8 +113,10 @@ final class CapabilityProbe {
         snap.probedAt = Date()
         snap.sandboxEscaped = sandboxEscaped
         snap.taskForPid = taskForPidGranted
-        // Kernel R/W: app không nhúng exploit, và không có cách nào tự "đo" mà không chạy exploit.
+        // Không đánh đồng jailbreak marker, task_for_pid hay kernelcache ngoại tuyến
+        // với quyền đọc/ghi kernel trực tiếp. Chỉ báo CÓ khi có primitive được xác minh.
         snap.kernelRW = false
+        snap.kernelNote = "Không có primitive kernel R/W được xác minh. Đọc kernelcache là phân tích tệp ngoại tuyến, không phải đọc RAM kernel đang chạy."
         for target in ContainerAccess.targets {
             snap.installs[target.id] = installState(bundleID: target.id)
             if let path = containerPath(bundleID: target.id) {
