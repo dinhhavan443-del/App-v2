@@ -1,3 +1,41 @@
+# PEDINHIOS AIMLOCK
+
+## 2.7.0 — TỰ TÌM KERNEL, KHÔNG CẦN JAILBREAK
+
+Trước bản này app đã đọc được kernelcache nhưng **bạn phải tự chọn tệp**. Bản 2.7 làm nốt khâu
+còn thiếu: **app tự đi lấy kernelcache của đúng máy**.
+
+### Nó tự làm gì
+1. Đọc mã máy + build iOS đang chạy (`hw.machine`, `kern.osversion`).
+2. Hỏi danh sách firmware của đúng mã máy (api.ipsw.me).
+3. Chỉ nhận bản **trùng khít build**. Khác build thì **không tải** — vì offset của build khác
+   dùng cho máy này là sai, thà báo thật còn hơn đưa số rác.
+4. Mở gói `.ipsw` trên máy chủ Apple bằng **HTTP Range**:
+   - đọc 128 KB cuối → End Of Central Directory (có xử lý ZIP64, IPSW hiện đại đều là ZIP64)
+   - đọc central directory → tìm `kernelcache.release.*`
+   - **chỉ tải đúng phần dữ liệu của mục đó** (thường 15–40 MB), không tải cả gói 5–8 GB
+5. Giải nén ZIP (stored/deflate) → bóc vỏ IM4P → giải nén LZFSE (`bvx2`) → ra **Mach-O thật**.
+6. Parse segment / section / symbol → **tự ghi bảng offset** cho đúng build đó
+   → nút AIMLOCK và màn KERNEL/OFFSET dùng ngay, không nhập tay.
+7. Lưu `Documents/PEDINHIOS/Kernel/kernelcache-<build>.kc` — lần sau khỏi tải lại.
+
+### Nói thẳng: được gì, không được gì
+- **Được (không JB)**: đọc kernel **trên đĩa** của đúng build → offset thật → dùng cho IPA LAB
+  (patch tĩnh trong gói, nhúng dylib, tự ký). Đây là tầng A, chạy trên iOS 15 → 26.
+- **Không được (không JB)**: đọc **RAM kernel đang chạy**. iOS chặn `task_for_pid(0)`.
+  Bước 3 trong app sẽ báo đúng như vậy. Muốn đọc RAM cần exploit + môi trường (TrollStore/JB).
+- App **không bao giờ** tự điền số nó không đọc được. Không có symbol thì nó nói không có symbol.
+
+### Thử nghiệm đã chạy thật (trên máy build, không phải trên iPhone)
+- Lấy firmware iPhone11,2 → IPSW iOS 18.7.12 (8.2 GB) → **chỉ đọc 128 KB cuối + 13 KB mục lục**.
+- Tìm được `kernelcache.release.iphone11`, method 8, 18.1 MB.
+- Tải đúng 18.1 MB đó, giải nén → 18.9 MB IM4P, payload `bvx2` đúng như mong đợi.
+- Nghĩa là thuật toán Range-ZIP64 chạy đúng trên máy chủ Apple thật.
+
+### Chưa kiểm
+- Chưa build bằng Xcode trên máy này (không có swiftc). Build để GitHub Actions làm.
+  `tools/preflight.py` đã chạy: 0 lỗi, 0 cảnh báo.
+
 # PEDINHIOS AIMLOCK v2.6.0 — Universal iOS (15 → 26) · không cần jailbreak vẫn dùng được 4 đường
 
 Bản này được làm lại từ giao diện bạn gửi, giữ nguyên phong cách **Cyber Neon Pedinhios**,

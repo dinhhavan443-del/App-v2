@@ -1,5 +1,44 @@
 # STATUS
 
+## Phiên bản hiện tại: 2.7.0 (build 10)
+
+### Vì sao có bản này
+Bạn yêu cầu: *"phải tự động tìm kernel của các thiết bị iPhone, không cần jailbreak"*.
+Bản 2.6 đã parse được kernelcache nhưng vẫn **phải tự tay chọn tệp** — đó chưa phải "tự động".
+Thiếu đúng một khâu: **lấy kernelcache về**. Bản 2.7 làm nốt khâu đó.
+
+### Đã làm trong 2.7.0 — TỰ LẤY KERNELCACHE (không JB)
+- **`Sources/Engine/KernelFetcher.swift` (mới, ~440 dòng)** — bộ tải kernelcache từ IPSW chính thức của Apple:
+  - `RemoteZip`: đọc ZIP **từ xa bằng HTTP Range** — đọc 128 KB cuối tìm End Of Central Directory
+    (hỗ trợ cả ZIP64), đọc central directory, liệt kê mục, rồi **chỉ tải đúng phần dữ liệu của
+    `kernelcache.release.*`**. Không tải cả gói IPSW 5–8 GB.
+  - Giải nén ZIP: stored (method 0) hoặc deflate (method 8) qua `PDZlib` sẵn có.
+  - Lưu `Documents/PEDINHIOS/Kernel/kernelcache-<build>.kc`; lần sau dùng lại, không tải lại.
+  - `FetchProgressBox` + thanh tiến trình thật (%, số MB đã tải) trên màn AUTO KERNEL.
+  - Mọi nhánh lỗi (mạng, gói không có kernelcache, deflate hỏng, quá lớn) đều báo **nguyên văn**,
+    không có số nào được bịa.
+- **`KernelAutoEngine.swift`**: bước 5 mới `fetch` — nếu máy chưa có tệp thì tự hỏi api.ipsw.me,
+  **chỉ tải khi buildid trùng khít build máy** (khác build → không tải, vì offset sẽ sai);
+  tải xong đưa thẳng vào bước 6 parse → bước 7 ghi bảng offset → bước 8 KASLR.
+  Bước "dò IPSW" cũ được gộp vào đây (không còn bước treo riêng).
+- **`AutoKernelView.swift`**: thanh tiến trình tải + dòng trạng thái thật.
+- **`project.pbxproj`**: 4 tệp trước đây bị bỏ khỏi Sources phase (KernelFetcher, KernelAutoEngine,
+  KernelArbRead, AutoKernelView) đã được thêm → build bằng pbxproj trực tiếp không còn thiếu màn.
+- `project.yml` / `Info.plist`: 2.7.0, build 10.
+
+### Điều này nghĩa là gì (nói thẳng)
+- **Không JB**: app đọc được kernelcache **trên đĩa** của đúng build → ra segment/symbol/offset thật
+  → dùng cho IPA LAB (patch tĩnh, nhúng dylib, tự ký). Đây là đường A, chạy mọi iOS 15 → 26.
+- **Không JB**: KHÔNG đọc được RAM kernel đang chạy (iOS chặn task port). Bước 3 LIVE vẫn sẽ báo
+  "iOS chặn" — đó là sự thật, không phải app hỏng. Muốn đọc RAM cần exploit + môi trường (TrollStore/JB).
+
+### Đã kiểm / chưa kiểm
+- Đã chạy thật: `python3 tools/preflight.py` → OK, **0 lỗi 0 cảnh báo**, 37 tệp Swift, 132 kiểu top-level.
+- **Chưa build bằng Xcode** (máy này không có swiftc) → không nói "đã build thành công".
+  Build để GitHub Actions làm; workflow đã có bước preflight + kiểm chuỗi trong binary.
+
+---
+
 ## Phiên bản hiện tại: 2.6.0 (build 9)
 
 ### Vì sao có bản này
