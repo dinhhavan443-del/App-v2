@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - Section của menu
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case dashboard, aim, visual, patch, files, browser, lab, scout, kernel, matrix, system, guide
+    case dashboard, aim, visual, patch, files, browser, lab, scout, kernel, matrix, autoKernel, system, guide
 
     var id: String { rawValue }
 
@@ -26,6 +26,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .scout:     return "DỮ LIỆU GAME"
         case .kernel:    return "KERNEL / OFFSET"
         case .matrix:    return "MA TRẬN KERNEL"
+        case .autoKernel: return "AUTO KERNEL"
         case .system:    return "HỆ THỐNG"
         case .guide:     return "HƯỚNG DẪN"
         }
@@ -43,6 +44,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .scout:     return "Dò container, đọc và sửa tệp thật"
         case .kernel:    return "Bảng offset thật cho đúng build"
         case .matrix:    return "Kernel hỗ trợ máy nào, vì sao"
+        case .autoKernel: return "Tự dò kernel, không cần jailbreak"
         case .system:    return "Quyền, thiết bị, pin"
         case .guide:     return "Cách dùng và giới hạn"
         }
@@ -60,6 +62,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .scout:     return "externaldrive.badge.magnifyingglass"
         case .kernel:    return "memorychip"
         case .matrix:    return "tablecells"
+        case .autoKernel: return "bolt.circle.fill"
         case .system:    return "cpu"
         case .guide:     return "book"
         }

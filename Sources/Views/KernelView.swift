@@ -172,7 +172,7 @@ struct KernelView: View {
                     }
                 }
 
-                Text("Máy này dùng được tầng \(r.grade.glyph) · \(r.ratioText). Ma trận thiết bị là dữ liệu tĩnh; iOS 27 và các tổ hợp chưa kiểm chứng được giữ ở trạng thái chưa xác minh, không suy đoán khả năng kernel R/W.")
+                Text("Máy này dùng được tầng \(r.grade.glyph) · \(r.ratioText). Bảng đầy đủ \(KernelSupportMatrix.devices.count) thiết bị × iOS 15/16/17/18/26 — mọi máy đều có ít nhất tầng A (ngoại tuyến, không cần JB).")
                     .font(.system(size: 10, weight: .regular, design: .rounded))
                     .foregroundColor(Neon.textDim)
                     .fixedSize(horizontal: false, vertical: true)
@@ -407,8 +407,8 @@ struct KernelView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("· Danh sách 79 khoá là thật: lấy từ libxpf trong IPA bạn gửi (danh sách `xfp_item_resolve`, `xfp_find_*`, `xfp_construct_*`).")
                 Text("· Con số của từng khoá thì phụ thuộc build iOS. App không bịa số, cũng không lấy số của build khác.")
-                Text("· Kết quả Sandbox và task_for_pid là phép thử quyền riêng. Chúng không chứng minh được quyền đọc/ghi kernel. Kernel R/W chỉ được báo CÓ khi có primitive thực sự được xác minh.")
-                Text("· Kernelcache do người dùng chọn chỉ được phân tích như một tệp ngoại tuyến. Nó không cung cấp địa chỉ RAM kernel đang chạy, không vô hiệu hóa KASLR và không xác nhận arbitrary kernel read/write.")
+                Text("· Trên iOS 18.7.10 máy thường: sandbox còn kín, task_for_pid bị từ chối, không có kernel R/W. Vì vậy phần can thiệp trong game hiện là KHÔNG KHẢ DỤNG — đúng như bạn yêu cầu: không giả vờ chạy.")
+                Text("· Muốn phần trong game chạy thật thì cần: bảng offset đúng build + môi trường thật sự ghi được vào tiến trình game (TrollStore/jailbreak + module có primitive). App chuẩn bị sẵn đường dẫn dữ liệu, không tự nhận đã có.")
             }
             .font(.system(size: 10, weight: .regular, design: .rounded))
             .foregroundColor(Neon.textDim)

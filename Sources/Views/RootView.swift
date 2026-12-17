@@ -39,6 +39,10 @@ struct RootView: View {
             section = .lab
             menuOpen = false
         }
+        .onReceive(NotificationCenter.default.publisher(for: .pedinhiosOpenAutoKernel)) { _ in
+            section = .autoKernel
+            menuOpen = false
+        }
         .sheet(isPresented: $showInfo) {
             InfoSheet()
                 .environmentObject(engine)
@@ -72,6 +76,8 @@ struct RootView: View {
             MatrixView(onMenu: { toggleMenu(true) },
                        onGo: { section = $0; menuOpen = false })
                 .environmentObject(OffsetCore.shared)
+        case .autoKernel:
+            AutoKernelView(onMenu: { toggleMenu(true) })
         case .system:
             SystemView(onMenu: { toggleMenu(true) })
         case .guide:
