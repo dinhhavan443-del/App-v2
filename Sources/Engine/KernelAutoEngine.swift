@@ -300,7 +300,7 @@ final class KernelAutoEngine: ObservableObject {
 
         // ── 3. LIVE ───────────────────────────────────────────────────────────
 
-        mark("live", .running, "Thử lấy task port của kernel_task (pid 0)…")
+        mark("live", .running, "Kiểm tra khả năng đọc RAM kernel theo quyền ứng dụng…")
         let live = KATaskBackend()
         var liveEv = live.diagnostics
         var liveBase: UInt64 = 0
@@ -326,7 +326,7 @@ final class KernelAutoEngine: ObservableObject {
             }
         } else {
             liveEv.append(live.limitation)
-            liveEv.append("Đây là mức chặn của iOS, không phải app thiếu nút. Muốn LIVE cần TrollStore/JB + exploit đúng build.")
+            liveEv.append("Ứng dụng iOS thông thường không được cấp quyền đọc RAM kernel. Không có thao tác vượt sandbox hoặc truy cập bộ nhớ kernel được thực hiện.")
             mark("live", .fail, "iOS chặn — không có task port của kernel_task.", liveEv)
         }
         await Task.yield()
