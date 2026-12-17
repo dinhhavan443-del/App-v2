@@ -29,6 +29,7 @@ targets:
           - "Resources/Info.plist"
           - "Resources/AimlockPedinhios.entitlements"
           - "Resources/PrivacyInfo.xcprivacy"
+          - "Engine/FileBrowser.swift"
     settings:
       base:
         PRODUCT_NAME: AimlockPedinhios
