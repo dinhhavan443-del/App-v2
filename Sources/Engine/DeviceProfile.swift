@@ -8,7 +8,6 @@
 
 import Foundation
 import UIKit
-import Darwin
 
 struct DeviceProfile {
 
@@ -39,26 +38,25 @@ struct DeviceProfile {
     /// App yêu cầu iOS 15 trở lên.
     static var meetsMinimumOS: Bool { iosParts.major >= 15 }
 
-    /// Chỉ hiện SoC khi mã máy đã được đối chiếu; mã lạ để CHƯA RÕ.
     static var chipFamily: String {
-        let known: [String: String] = [
-            "iPhone11,2": "A12 Bionic", "iPhone11,4": "A12 Bionic", "iPhone11,6": "A12 Bionic", "iPhone11,8": "A12 Bionic",
-            "iPhone12,1": "A13 Bionic", "iPhone12,3": "A13 Bionic", "iPhone12,5": "A13 Bionic", "iPhone12,8": "A13 Bionic",
-            "iPhone13,1": "A14 Bionic", "iPhone13,2": "A14 Bionic", "iPhone13,3": "A14 Bionic", "iPhone13,4": "A14 Bionic",
-            "iPhone14,2": "A15 Bionic", "iPhone14,3": "A15 Bionic", "iPhone14,4": "A15 Bionic", "iPhone14,5": "A15 Bionic", "iPhone14,6": "A15 Bionic", "iPhone14,7": "A15 Bionic", "iPhone14,8": "A15 Bionic",
-            "iPhone15,2": "A16 Bionic", "iPhone15,3": "A16 Bionic", "iPhone15,4": "A16 Bionic", "iPhone15,5": "A16 Bionic",
-            "iPhone16,1": "A17 Pro", "iPhone16,2": "A17 Pro",
-            "iPhone17,1": "A18 Pro", "iPhone17,2": "A18 Pro", "iPhone17,3": "A18", "iPhone17,4": "A18", "iPhone17,5": "A18",
-            "iPad15,7": "A16 Bionic", "iPad15,8": "A16 Bionic"
-        ]
-        return known[machine] ?? "CHƯA RÕ"
+        guard machine.hasPrefix("iPhone") else { return "—" }
+        let generation = Int(machine.dropFirst("iPhone".count).split(separator: ",").first ?? "0") ?? 0
+        switch generation {
+        case 10, 11: return "A12 Bionic"
+        case 12:     return "A13 Bionic"
+        case 13:     return "A14 Bionic"
+        case 14:     return "A15 Bionic"
+        case 15:     return "A16 Bionic"
+        case 16:     return "A17 Pro"
+        case 17:     return "A18 / A18 Pro"
+        default:     return "Apple Silicon"
+        }
     }
 
-    /// Nhận diện arm64e chỉ với họ máy đã biết; không suy diễn từ mọi mã máy mới.
+    /// Máy dùng chip A12 trở lên (arm64e) hay chip cũ (arm64).
     static var isArm64e: Bool {
-        let knownPrefixes = ["iPhone11,", "iPhone12,", "iPhone13,", "iPhone14,", "iPhone15,", "iPhone16,", "iPhone17,"]
-        return knownPrefixes.contains { machine.hasPrefix($0) }
-            || ["iPad15,7", "iPad15,8"].contains(machine)
+        let prefixes = ["iPhone11,", "iPhone12,", "iPhone13,", "iPhone14,", "iPhone15,", "iPhone16,"]
+        return prefixes.contains { machine.hasPrefix($0) }
     }
 
     static var screenPoints: String {
@@ -82,7 +80,7 @@ struct DeviceProfile {
             return "Máy đang chạy iOS \(iosVersion) — app cần iOS 15 trở lên."
         }
         if major >= 17 {
-            return "iOS \(iosVersion): nhận diện thiết bị và kiểm tra quyền bằng API hệ thống. Khả năng đọc kernel trực tiếp không được suy ra từ phiên bản iOS; mục Hệ thống chỉ báo quyền thực tế mà app được cấp."
+            return "iOS \(iosVersion): giao diện, quản lý tệp và quyền hệ thống chạy bình thường. Đường nạp payload vào game trên iOS 17–18 rất hạn chế; mục Hệ thống sẽ đo và báo đúng những gì máy này cho phép."
         }
         return "iOS \(iosVersion): app chạy đầy đủ phần giao diện/quản lý. Mức can thiệp vào game phụ thuộc quyền thật — xem mục Hệ thống."
     }
@@ -106,8 +104,7 @@ struct DeviceProfile {
             "iPhone16,1": "iPhone 15 Pro", "iPhone16,2": "iPhone 15 Pro Max",
             "iPhone17,1": "iPhone 16 Pro", "iPhone17,2": "iPhone 16 Pro Max",
             "iPhone17,3": "iPhone 16", "iPhone17,4": "iPhone 16 Plus", "iPhone17,5": "iPhone 16e",
-            "iPad13,18": "iPad (10)", "iPad14,3": "iPad Pro 11 (M2)",
-            "iPad15,7": "iPad (A16)", "iPad15,8": "iPad (A16)"
+            "iPad13,18": "iPad (10)", "iPad14,3": "iPad Pro 11 (M2)"
         ]
         if let n = table[machine] { return n }
         if machine.hasPrefix("iPhone") { return "iPhone" }

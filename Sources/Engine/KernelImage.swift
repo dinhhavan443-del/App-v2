@@ -13,6 +13,7 @@
 //
 
 import Foundation
+import Compression
 
 // MARK: - Kết quả
 
@@ -162,6 +163,23 @@ enum KernelImageParser {
                 report.imageBytes = bytes.count
                 return report
             }
+        }
+
+        // 2b) Kernelcache từ iOS 13 trở lên nằm trong IM4P và được nén LZFSE ("bvx2").
+        //     Đây là đường thật để đọc kernelcache của iOS 15 → 27 mà không cần jailbreak:
+        //     giải nén bằng Compression framework có sẵn trong iOS, rồi parse Mach-O.
+        if !looksLikeMachO(bytes), let plain = LZFSEPayload.decodeIfCompressed(bytes) {
+            bytes = plain
+            report.decompressed = true
+            report.container += " · LZFSE"
+        }
+
+        // 2c) Vẫn không phải Mach-O: quét magic trong phần header của tệp
+        //     (một số gói có thêm lớp vỏ mà bộ bóc IMG4 ở trên không nhận ra).
+        if !looksLikeMachO(bytes), let found = LZFSEPayload.scanForPayload(bytes) {
+            bytes = found
+            report.decompressed = true
+            if !report.container.contains("LZFSE") { report.container += " · LZFSE" }
         }
 
         report.imageBytes = bytes.count
@@ -440,5 +458,136 @@ enum KernelImageParser {
             }
         }
         return map
+    }
+}
+
+// MARK: - LZFSE / LZVN (kernelcache iOS 13 → 27)
+
+/// Kernelcache trong IPSW hiện đại không còn là Mach-O thô: nó nằm trong IM4P và
+/// payload được nén LZFSE, mở đầu bằng magic "bvx2" (LZFSE), "bvxn" (LZVN),
+/// "bvx-" (LZ4) hoặc "bvx " (không nén).
+///
+/// iOS có sẵn Compression framework (LZFSE giải mã được từ iOS 9), nên đây là
+/// đường đọc THẬT trên máy không jailbreak: giải nén tại chỗ rồi parse Mach-O.
+/// Không có bước nào đoán số — giải nén ra không phải Mach-O thì trả nil.
+enum LZFSEPayload {
+
+    /// Trần bộ nhớ cho bản giải nén (kernelcache arm64e thường 150–300 MB).
+    static let limitBytes = 768 << 20
+
+    /// Chỉ quét phần đầu tệp: IMG4 header luôn nằm sát đầu, payload bắt đầu rất sớm.
+    static let scanWindow = 16 << 20
+
+    static func magic(_ bytes: [UInt8]) -> String? {
+        guard bytes.count >= 4 else { return nil }
+        return String(bytes: bytes[0 ..< 4], encoding: .ascii)
+    }
+
+    static func isCompressed(_ bytes: [UInt8]) -> Bool {
+        guard let m = magic(bytes) else { return false }
+        return m == "bvx2" || m == "bvxn" || m == "bvx-" || m == "bvx "
+    }
+
+    static func looksMachO(_ b: [UInt8]) -> Bool {
+        guard b.count > 32 else { return false }
+        let le = UInt32(b[0]) | (UInt32(b[1]) << 8) | (UInt32(b[2]) << 16) | (UInt32(b[3]) << 24)
+        let be = (UInt32(b[0]) << 24) | (UInt32(b[1]) << 16) | (UInt32(b[2]) << 8) | UInt32(b[3])
+        return le == 0xfeedfacf || le == 0xfeedface || be == 0xcafebabe
+    }
+
+    /// Giải nén nếu nội dung bắt đầu bằng magic nén. Chỉ trả về khi ra Mach-O hợp lệ.
+    ///
+    /// Luồng LZFSE của Apple có 2 dạng: có header "bvx2" + 4 byte kích thước,
+    /// hoặc luồng trần. libcompression tuỳ bản sẽ nhận dạng này hay dạng kia,
+    /// nên thử lần lượt (0 / 8 / 4 byte) — chỉ nhận kết quả parse được Mach-O.
+    static func decodeIfCompressed(_ bytes: [UInt8]) -> [UInt8]? {
+        guard isCompressed(bytes) else { return nil }
+        for skip in [0, 8, 4] {
+            guard bytes.count > skip + 16 else { continue }
+            let slice = skip == 0 ? bytes : Array(bytes[skip...])
+            if let out = decode(slice, algorithm: COMPRESSION_LZFSE), looksMachO(out) { return out }
+            if let out = decode(slice, algorithm: COMPRESSION_LZ4), looksMachO(out) { return out }
+        }
+        return nil
+    }
+
+    /// Tìm magic nén / Mach-O ở phần đầu tệp rồi thử bóc lớp vỏ còn lại.
+    static func scanForPayload(_ bytes: [UInt8]) -> [UInt8]? {
+        guard bytes.count > 64 else { return nil }
+        let end = min(bytes.count - 4, scanWindow)
+
+        var i = 0
+        while i < end {
+            let b0 = bytes[i]
+            if b0 == 0x62 { // 'b'
+                if bytes[i + 1] == 0x76, bytes[i + 2] == 0x78,
+                   bytes[i + 3] == 0x32 || bytes[i + 3] == 0x6e || bytes[i + 3] == 0x2d || bytes[i + 3] == 0x20 {
+                    let slice = Array(bytes[i...])
+                    if let out = decodeIfCompressed(slice) { return out }
+                }
+            }
+            if b0 == 0xcf || b0 == 0xce { // 0xfeedfacf / 0xfeedface little-endian
+                if bytes[i + 1] == 0xfa, bytes[i + 2] == 0xed, bytes[i + 3] == 0xfe {
+                    let slice = Array(bytes[i...])
+                    if looksMachO(slice) { return slice }
+                }
+            }
+            i += 1
+        }
+        return nil
+    }
+
+    /// Giải nén luồng bằng Compression framework (không cần biết trước kích thước ra).
+    static func decode(_ src: [UInt8], algorithm: compression_algorithm) -> [UInt8]? {
+        guard src.count > 16 else { return nil }
+
+        let stream = UnsafeMutablePointer<compression_stream>.allocate(capacity: 1)
+        defer { stream.deallocate() }
+
+        guard compression_stream_init(stream, COMPRESSION_STREAM_DECODE, algorithm) == COMPRESSION_STATUS_OK else {
+            return nil
+        }
+        defer { compression_stream_destroy(stream) }
+
+        let chunk = 1 << 20
+        var out = [UInt8]()
+        out.reserveCapacity(64 << 20)
+        var buffer = [UInt8](repeating: 0, count: chunk)
+        var failed = false
+
+        src.withUnsafeBufferPointer { srcBuf in
+            guard let srcBase = srcBuf.baseAddress else { failed = true; return }
+            stream.pointee.src_ptr = srcBase
+            stream.pointee.src_size = srcBuf.count
+
+            while true {
+                var status: compression_status = COMPRESSION_STATUS_OK
+                var produced = 0
+
+                buffer.withUnsafeMutableBufferPointer { dstBuf in
+                    guard let dstBase = dstBuf.baseAddress else { return }
+                    stream.pointee.dst_ptr = dstBase
+                    stream.pointee.dst_size = dstBuf.count
+
+                    let flags: Int32 = stream.pointee.src_size == 0
+                        ? Int32(COMPRESSION_STREAM_FINALIZE.rawValue)
+                        : 0
+
+                    status = compression_stream_process(stream, flags)
+                    produced = dstBuf.count - stream.pointee.dst_size
+                    if produced > 0 {
+                        out.append(contentsOf: dstBuf[0 ..< produced])
+                    }
+                }
+
+                if status == COMPRESSION_STATUS_ERROR { failed = true; return }
+                if out.count > limitBytes { failed = true; return }
+                if status == COMPRESSION_STATUS_END { return }
+                if produced == 0 && stream.pointee.src_size == 0 { failed = true; return }
+            }
+        }
+
+        if failed { return nil }
+        return out.isEmpty ? nil : out
     }
 }

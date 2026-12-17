@@ -402,6 +402,14 @@ final class OffsetCore: ObservableObject {
         }
     }
 
+    /// Nhận kết quả đọc kernelcache từ AUTO KERNEL rồi tạo bảng ngay.
+    /// Trả về đúng những gì làm được — không tự điền số cho mục còn thiếu.
+    @discardableResult
+    func adopt(report r: KernelImageReport) -> (Bool, String) {
+        self.report = r
+        return buildTableFromReport()
+    }
+
     /// Tạo bảng offset từ kết quả dò — chỉ điền những gì thật sự đọc được.
     @discardableResult
     func buildTableFromReport() -> (Bool, String) {

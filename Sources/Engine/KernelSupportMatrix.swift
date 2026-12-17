@@ -8,7 +8,7 @@
 //  Vì sao đổi (v2.6.0):
 //    Bản cũ chỉ có ✓/~/✗ theo jailbreak → máy nào không JB cũng thành ✗, nhìn như app vô dụng,
 //    trong khi 4 đường ngoại tuyến (bóc offset · sửa IPA · nhúng dylib · tự ký) chạy được trên
-//    MỌI iOS 15 → 26, không cần jailbreak. Giờ mỗi ô là tầng A/B/C và không còn ô ✗ nào.
+//    MỌI iOS 15 → 27, không cần jailbreak. Giờ mỗi ô là tầng A/B/C và không còn ô ✗ nào.
 //
 //  Nguyên tắc giữ nguyên:
 //    · Chỉ kết luận từ (machine id + iOS + build) THẬT của máy.
@@ -61,7 +61,7 @@ enum SupportVerdict: String, Codable {
 // MARK: - Ba tầng đường đi (A / B / C)
 
 /// Câu trả lời đúng cho "máy này làm được gì":
-///   A = đường NGOẠI TUYẾN — luôn có, mọi iOS 15 → 26, không cần jailbreak.
+///   A = đường NGOẠI TUYẾN — luôn có, mọi iOS 15 → 27, không cần jailbreak.
 ///   B = A + TrollStore (cài & chèn tweak vào app đã cài, không cần JB).
 ///   C = A + jailbreak (can thiệp được lúc game đang chạy).
 enum PathGrade: String, Codable {
@@ -312,6 +312,7 @@ enum KernelSupportMatrix {
         DeviceRecord(machine: "iPhone5,2",  name: "iPhone 5",           soc: "A6",      arch: "arm64",  checkm8: true),
 
         // iPad tiêu biểu (cùng nguyên tắc: chỉ checkm8 mới có đường bootrom)
+        DeviceRecord(machine: "iPad15,8",   name: "iPad (A16)",         soc: "A16",     arch: "arm64e", checkm8: false),
         DeviceRecord(machine: "iPad13,18",  name: "iPad (10)",          soc: "A14",     arch: "arm64e", checkm8: false),
         DeviceRecord(machine: "iPad13,19",  name: "iPad (10)",          soc: "A14",     arch: "arm64e", checkm8: false),
         DeviceRecord(machine: "iPad14,3",   name: "iPad Pro 11 (M2)",   soc: "M2",      arch: "arm64e", checkm8: false),
@@ -589,7 +590,7 @@ enum KernelSupportMatrix {
     // MARK: - Ma trận theo thiết bị × iOS
 
     /// Các cột iOS lớn hiển thị trong bảng.
-    static let matrixColumns: [Int] = [15, 16, 17, 18, 26]
+    static let matrixColumns: [Int] = [15, 16, 17, 18, 26, 27]
 
     static func trollStoreSupported(major: Int, minor: Int, build: String) -> Bool {
         if major == 16 && minor == 7 { return build.uppercased() == trollStoreBuildSpecial }
@@ -671,7 +672,7 @@ enum KernelSupportMatrix {
         ),
         ExplainBlock(
             id: "a",
-            title: "Tầng A — ngoại tuyến (mọi iOS 15 → 26)",
+            title: "Tầng A — ngoại tuyến (mọi iOS 15 → 27)",
             body: "Bóc offset từ kernelcache đúng build · sửa byte trong gói IPA · nhúng dylib vào gói · tự ký và cài. "
                 + "Bốn việc này chỉ đụng vào tệp trên máy bạn, iOS không có lý do gì chặn. "
                 + "Đổi lại: bạn sửa gói TRƯỚC khi cài, không sửa được lúc game đang chạy."
