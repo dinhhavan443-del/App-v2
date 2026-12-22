@@ -185,6 +185,11 @@ final class FileBrowser: ObservableObject {
         refreshAccess()
     }
 
+    /// Cập nhật thông báo từ các màn hình sử dụng FileBrowser.
+    func reportMessage(_ message: String) {
+        lastMessage = message
+    }
+
     // MARK: - Quyền
 
     func refreshAccess() {
