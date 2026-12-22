@@ -17,6 +17,7 @@ struct AimlockPedinhiosApp: App {
                 .environmentObject(power)
                 .environmentObject(vault)
                 .environmentObject(KernelAutoEngine.shared)
+                .environmentObject(Fl0rkCore.shared)
                 .preferredColorScheme(.dark)
                 .tint(Neon.cyan)
                 .onAppear {
