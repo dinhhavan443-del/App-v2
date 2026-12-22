@@ -236,13 +236,13 @@ struct Fl0rkESPView: View {
             ])
         }
         let hit = FLPickTarget(rows,
-                               centerX: center.0,
-                               centerY: center.1,
-                               fov: engine.fov,
-                               mode: engine.targetMode,
-                               priority: engine.priority,
-                               maxDistance: engine.maxDistance,
-                               ignoreKnocked: engine.ignoreKnocked)
+                               center.0,
+                               center.1,
+                               engine.fov,
+                               engine.targetMode,
+                               engine.priority,
+                               engine.maxDistance,
+                               engine.ignoreKnocked)
         return Int(hit)
     }
 
