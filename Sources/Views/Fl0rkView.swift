@@ -23,7 +23,6 @@ struct Fl0rkView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
                     capabilityCard
-                    licenseCard
                     attachCard
                     imageCard
                     symbolCard
@@ -60,7 +59,7 @@ struct Fl0rkView: View {
                 } label: {
                     Label("DÒ LẠI", systemImage: "arrow.clockwise")
                         .font(.system(size: 12, weight: .heavy, design: .rounded))
-                        .tracking(1.2)
+                        .kerning(1.2)
                         .foregroundColor(Neon.cyan)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 11)
@@ -71,65 +70,6 @@ struct Fl0rkView: View {
                         )
                 }
                 .buttonStyle(.plain)
-            }
-        }
-    }
-
-    // MARK: Cổng bản quyền
-
-    private var licenseCard: some View {
-        NeonCard(title: "Cổng bản quyền",
-                 subtitle: "khoá gắn với máy — đổi máy là khoá cũ hết hiệu lực",
-                 icon: "key.fill",
-                 accent: core.licensed ? Neon.ok : Neon.warn) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("Mã máy")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
-                        .foregroundColor(Neon.textDim)
-                    Spacer()
-                    Text(core.deviceCode)
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
-                        .foregroundColor(Neon.cyan)
-                        .textSelection(.enabled)
-                }
-
-                HStack {
-                    StatusPill(text: core.licensed ? "ĐÃ MỞ" : "ĐANG KHOÁ",
-                               level: core.licensed ? .ok : .warn,
-                               pulsing: core.licensed)
-                    Spacer()
-                    if core.licensed {
-                        Button("KHOÁ LẠI") { core.lockLicense() }
-                            .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                            .foregroundColor(Neon.bad)
-                    }
-                }
-
-                if !core.licensed {
-                    HStack(spacing: 8) {
-                        TextField("Nhập khoá FL0RK-…", text: $core.keyText)
-                            .textInputAutocapitalization(.characters)
-                            .autocorrectionDisabled()
-                            .font(.system(size: 12, weight: .medium, design: .monospaced))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 9)
-                            .background(Color.white.opacity(0.05),
-                                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-                        Button("MỞ") { core.activateLicense() }
-                            .font(.system(size: 12, weight: .heavy, design: .rounded))
-                            .foregroundColor(Neon.black)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 9)
-                            .background(Neon.brand, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    }
-                }
-
-                Text("Khoá kiểm cục bộ trên máy này. Muốn cấp khoá theo máy chủ thì thay hàm activateLicense bằng lời gọi mạng — chỗ đó đã tách riêng một hàm.")
-                    .font(.system(size: 10, weight: .regular, design: .rounded))
-                    .foregroundColor(Neon.textDim)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
