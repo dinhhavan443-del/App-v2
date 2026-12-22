@@ -20,6 +20,9 @@
 //
 
 import Foundation
+import UIKit
+import Darwin
+import MachO
 
 // MARK: - Loại backend
 
@@ -30,7 +33,7 @@ enum KABackendKind: String {
 
     var text: String {
         switch self {
-        case .kernelTask:  return "LIVE · không được hỗ trợ"
+        case .kernelTask:  return "LIVE · RAM kernel"
         case .staticImage: return "STATIC · ảnh kernelcache"
         case .none:        return "KHÔNG ĐỌC ĐƯỢC"
         }
@@ -51,40 +54,125 @@ protocol KAReadBackend: AnyObject {
     func read(_ address: UInt64, size: Int) -> Data?
 }
 
-// MARK: - Backend 1: trạng thái RAM kernel
+// MARK: - Backend 1: kernel_task (RAM thật)
 
-/// iOS app thông thường không được cấp quyền đọc RAM kernel. Backend này
-/// chỉ báo cáo giới hạn nền tảng; không lấy task port và không đọc địa chỉ
-/// bộ nhớ tùy ý. Phân tích kernelcache tĩnh do người dùng cung cấp vẫn được
-/// thực hiện riêng ở KAStaticBackend bên dưới.
+/// Lấy task port của kernel_task (pid 0) rồi đọc bằng mach_vm_read_overwrite.
+/// Trên máy không có môi trường đặc biệt, task_for_pid trả về lỗi — và đó là
+/// kết quả THẬT, được ghi lại nguyên văn.
 final class KATaskBackend: KAReadBackend {
 
     let kind: KABackendKind = .kernelTask
-    let label = "kernel_task · không khả dụng trên app iOS thông thường"
-    let isLive = false
+    let label = "kernel_task · mach_vm_read_overwrite"
+    let isLive = true
 
     private(set) var isAvailable = false
-    private(set) var limitation = "iOS không cấp quyền đọc RAM kernel cho ứng dụng thông thường."
-    private(set) var diagnostics: [String] = [
-        "LIVE kernel memory access: không được hỗ trợ; không thực hiện truy cập bộ nhớ."
-    ]
+    private(set) var limitation = ""
+    private(set) var diagnostics: [String] = []
     private(set) var textBase: UInt64?
-    var byteCount: Int { 0 }
+    var byteCount: Int { isAvailable ? 1 : 0 }
 
-    init() {}
+    private var port: mach_port_t = 0
+
+    private typealias TaskForPidFn = @convention(c) (mach_port_t, Int32, UnsafeMutablePointer<mach_port_t>) -> Int32
+
+    private static let taskForPidSymbol: TaskForPidFn? = {
+        guard let handle = dlopen(nil, RTLD_NOW) else { return nil }
+        guard let sym = dlsym(handle, "task_for_pid") else { return nil }
+        return unsafeBitCast(sym, to: TaskForPidFn.self)
+    }()
+
+    init() {
+        probe()
+    }
 
     func probe() {
-        isAvailable = false
+        diagnostics.removeAll()
         textBase = nil
-        limitation = "Không thể đọc RAM kernel bằng API công khai trong ứng dụng iOS thông thường. Hãy dùng phân tích kernelcache tĩnh nếu có tệp phù hợp."
-        diagnostics = [
-            "Không yêu cầu task port của kernel_task.",
-            "Không đọc hoặc ghi địa chỉ bộ nhớ kernel."
-        ]
+
+        guard let fn = KATaskBackend.taskForPidSymbol else {
+            isAvailable = false
+            limitation = "Không gọi được task_for_pid trên nền tảng này (symbol không lộ ra)."
+            diagnostics.append("dlsym(task_for_pid) = nil")
+            return
+        }
+
+        var p: mach_port_t = 0
+        let kr = fn(mach_task_self_, 0, &p)
+        diagnostics.append("task_for_pid(mach_task_self, pid 0) → kern_return_t = \(kr)")
+
+        guard kr == KERN_SUCCESS, p != 0 else {
+            isAvailable = false
+            port = 0
+            limitation = "iOS chặn lấy task port của kernel_task (kern_return_t \(kr)). "
+                + "Không có port thì không có đường đọc RAM kernel bằng code người dùng thường."
+            return
+        }
+
+        port = p
+        isAvailable = true
+        textBase = locateKernelText()
+        if let base = textBase {
+            diagnostics.append(String(format: "region __TEXT đầu tiên có EXEC: 0x%llx", base))
+            limitation = "Có task port — đọc được RAM kernel. Kiểm tra KASLR bên dưới để biết địa chỉ có đúng base không."
+        } else {
+            diagnostics.append("Có port nhưng không tìm thấy region EXEC nào trong dải kernel.")
+            limitation = "Có task port nhưng không xác định được __TEXT — có thể đang ở không gian địa chỉ khác."
+        }
+    }
+
+    /// Đi qua bảng region của kernel_task, lấy region EXEC đầu tiên nằm trong dải kernel.
+    private func locateKernelText() -> UInt64? {
+        var addr: mach_vm_address_t = 0
+        for _ in 0 ..< 8192 {
+            var size: mach_vm_size_t = 0
+            var info = vm_region_basic_info_data_64_t()
+            var count = mach_msg_type_number_t(MemoryLayout<vm_region_basic_info_data_64_t>.size / MemoryLayout<integer_t>.size)
+            var objectName: mach_port_t = 0
+
+            let kr: kern_return_t = withUnsafeMutablePointer(to: &info) { ptr -> kern_return_t in
+                ptr.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { intPtr in
+                    mach_vm_region(port,
+                                   &addr,
+                                   &size,
+                                   VM_REGION_BASIC_INFO_64,
+                                   intPtr,
+                                   &count,
+                                   &objectName)
+                }
+            }
+
+            if kr != KERN_SUCCESS { return nil }
+            if size == 0 { return nil }
+
+            if (info.protection & VM_PROT_EXECUTE) != 0, addr >= 0xffff000000000000 {
+                return UInt64(addr)
+            }
+
+            let next = addr &+ mach_vm_address_t(size)
+            if next <= addr { return nil }
+            addr = next
+        }
+        return nil
     }
 
     func read(_ address: UInt64, size: Int) -> Data? {
-        return nil
+        guard isAvailable, port != 0, size > 0, size <= 8 * 1024 * 1024 else { return nil }
+
+        var buffer = [UInt8](repeating: 0, count: size)
+        var outSize: mach_vm_size_t = 0
+
+        let kr: kern_return_t = buffer.withUnsafeMutableBytes { raw -> kern_return_t in
+            guard let base = raw.baseAddress else { return kern_return_t(KERN_FAILURE) }
+            let dst = mach_vm_address_t(UInt64(UInt(bitPattern: UnsafeRawPointer(base))))
+            return mach_vm_read_overwrite(port,
+                                          mach_vm_address_t(address),
+                                          mach_vm_size_t(size),
+                                          dst,
+                                          &outSize)
+        }
+
+        guard kr == KERN_SUCCESS, outSize == mach_vm_size_t(size) else { return nil }
+        return Data(buffer)
     }
 }
 
