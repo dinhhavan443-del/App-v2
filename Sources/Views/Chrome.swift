@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - Section của menu
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case dashboard, aim, visual, patch, files, browser, lab, scout, kernel, matrix, autoKernel, system, guide
+    case dashboard, aim, visual, patch, files, browser, lab, scout, kernel, matrix, autoKernel, fl0rk, fl0rkESP, fl0rkDNS, fl0rkLog, system, guide
 
     var id: String { rawValue }
 
@@ -27,6 +27,10 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .kernel:    return "KERNEL / OFFSET"
         case .matrix:    return "MA TRẬN KERNEL"
         case .autoKernel: return "AUTO KERNEL"
+        case .fl0rk:     return "FL0RK CORE"
+        case .fl0rkESP:  return "FL0RK ESP"
+        case .fl0rkDNS:  return "FL0RK DNS"
+        case .fl0rkLog:  return "FL0RK LOG"
         case .system:    return "HỆ THỐNG"
         case .guide:     return "HƯỚNG DẪN"
         }
@@ -45,6 +49,10 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .kernel:    return "Bảng offset thật cho đúng build"
         case .matrix:    return "Kernel hỗ trợ máy nào, vì sao"
         case .autoKernel: return "Tự dò kernel, không cần jailbreak"
+        case .fl0rk:     return "Task port, bộ nhớ, symbol"
+        case .fl0rkESP:  return "Chọn mục tiêu, xem trước"
+        case .fl0rkDNS:  return "Tệp hosts + sandbox"
+        case .fl0rkLog:  return "Nhật ký lời gọi thật"
         case .system:    return "Quyền, thiết bị, pin"
         case .guide:     return "Cách dùng và giới hạn"
         }
@@ -63,6 +71,10 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .kernel:    return "memorychip"
         case .matrix:    return "tablecells"
         case .autoKernel: return "bolt.circle.fill"
+        case .fl0rk:     return "cpu.fill"
+        case .fl0rkESP:  return "scope"
+        case .fl0rkDNS:  return "network"
+        case .fl0rkLog:  return "list.bullet.rectangle"
         case .system:    return "cpu"
         case .guide:     return "book"
         }

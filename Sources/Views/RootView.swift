@@ -78,6 +78,14 @@ struct RootView: View {
                 .environmentObject(OffsetCore.shared)
         case .autoKernel:
             AutoKernelView(onMenu: { toggleMenu(true) })
+        case .fl0rk:
+            Fl0rkView(onMenu: { toggleMenu(true) })
+        case .fl0rkESP:
+            Fl0rkESPView(onMenu: { toggleMenu(true) })
+        case .fl0rkDNS:
+            Fl0rkDNSView(onMenu: { toggleMenu(true) })
+        case .fl0rkLog:
+            Fl0rkLogView(onMenu: { toggleMenu(true) })
         case .system:
             SystemView(onMenu: { toggleMenu(true) })
         case .guide:

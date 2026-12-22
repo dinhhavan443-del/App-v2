@@ -251,7 +251,7 @@ struct BrowserView: View {
                     }
                     NeonButton(title: "ĐẶT LÀM ĐÍCH PATCH", icon: "target", tint: Neon.ok) {
                         engine.patchTargetPath = browser.path
-                        browser.setMessage("Đã đặt đích patch: \(browser.path)")
+                        browser.lastMessage = "Đã đặt đích patch: \(browser.path)"
                     }
                 }
 
@@ -416,16 +416,20 @@ struct FileDetailView: View {
             }
             .navigationTitle(item.name)
             .navigationBarTitleDisplayMode(.inline)
-            .navigationBarItems(
-                leading: Button("Đóng") { dismiss() }
-                    .foregroundColor(Neon.cyan),
-                trailing: Button {
-                    shareItems = [URL(fileURLWithPath: item.path)]
-                } label: {
-                    Image(systemName: "square.and.arrow.up")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Đóng") { dismiss() }
+                        .foregroundColor(Neon.cyan)
                 }
-                .foregroundColor(Neon.cyan)
-            )
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        shareItems = [URL(fileURLWithPath: item.path)]
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .foregroundColor(Neon.cyan)
+                }
+            }
         }
         .navigationViewStyle(.stack)
         .sheet(item: Binding(
