@@ -23,7 +23,7 @@ struct GuideView: View {
     private var steps: [Step] {
         [
             Step(index: "01", title: "Đo lại quyền", detail: "Mở Tổng quan, bấm ĐO LẠI QUYỀN để app thử thật các quyền trên máy này.", icon: "arrow.clockwise"),
-            Step(index: "02", title: "Chọn game đích", detail: "App tự dò Free Fire / FF MAX / FF SG. Hiện KHÔNG XÁC ĐỊNH là iOS chặn kiểm tra, không phải lỗi.", icon: "gamecontroller"),
+            Step(index: "02", title: "Chọn game đích", detail: "App tự dò Free Fire / FF MAX / FF VN. Hiện KHÔNG XÁC ĐỊNH là iOS chặn kiểm tra, không phải lỗi.", icon: "gamecontroller"),
             Step(index: "03", title: "Nạp tệp cần dùng", detail: "Vào Tệp của tôi, chọn tệp bằng ứng dụng Files. Gói .3105 sẽ hiện trong mục PATCH 3105.", icon: "folder.badge.plus"),
             Step(index: "04", title: "Chỉnh cấu hình", detail: "Đặt bán kính, độ mượt, dự đoán, ESP, radar theo ý bạn. Cấu hình được lưu lại.", icon: "slider.horizontal.3"),
             Step(index: "05", title: "Bật công tắc", detail: "Chỉ bật được khi máy thật sự đủ quyền và payload đang phản hồi. Thiếu thì công tắc trả về OFF kèm lý do.", icon: "power")

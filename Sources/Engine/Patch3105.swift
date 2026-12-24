@@ -50,7 +50,7 @@ struct PatchPackage: Identifiable {
             switch bid {
             case "com.dts.freefireth": return "FF"
             case "com.dts.freefiremax": return "FF MAX"
-            case "com.dts.freefiresg": return "FF SG"
+            case "com.garena.ffvn": return "FF VN"
             default: return bid
             }
         }.joined(separator: " · ")

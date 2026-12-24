@@ -589,7 +589,7 @@ final class FileBrowser: ObservableObject {
                   let bid = dict["MCMMetadataIdentifier"] as? String else { continue }
 
             let lower = bid.lowercased()
-            guard lower.hasPrefix("com.dts.") || lower.contains("freefire") else { continue }
+            guard lower.hasPrefix("com.dts.") || lower.hasPrefix("com.garena.") || lower.contains("freefire") else { continue }
 
             found.append(GameContainer(bundleID: bid,
                                        name: nameByBundle[bid] ?? Self.friendlyGameName(bid),
@@ -607,7 +607,7 @@ final class FileBrowser: ObservableObject {
         switch bid {
         case "com.dts.freefireth":  return "Free Fire"
         case "com.dts.freefiremax": return "Free Fire MAX"
-        case "com.dts.freefiresg":  return "Free Fire SG"
+        case "com.garena.ffvn":     return "Free Fire VN"
         default: return bid
         }
     }

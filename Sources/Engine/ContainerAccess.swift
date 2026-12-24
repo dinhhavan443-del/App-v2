@@ -18,7 +18,7 @@ enum ContainerAccess {
     static let targets: [TargetApp] = [
         TargetApp(id: "com.dts.freefireth",  name: "Free Fire",     short: "FF"),
         TargetApp(id: "com.dts.freefiremax", name: "Free Fire MAX", short: "FF MAX"),
-        TargetApp(id: "com.dts.freefiresg",  name: "Free Fire SG",  short: "FF SG")
+        TargetApp(id: "com.garena.ffvn",     name: "Free Fire VN",  short: "FF VN")
     ]
 
     static func target(_ bundleID: String) -> TargetApp {

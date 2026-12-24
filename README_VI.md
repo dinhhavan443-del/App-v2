@@ -90,7 +90,7 @@ Cách đúng: lấy IPA **chưa ký** do workflow xuất ra, rồi tự ký bằ
 - **Nút ON/OFF đúng trạng thái**: bật là bật thật, tắt là tắt thật, trạng thái được lưu lại.
 - **Không báo thiếu quyền giả, không báo kết nối thành công giả**: mọi dòng trạng thái lấy từ lần đo thật.
 - **Tự nhận diện phiên bản iOS + thiết bị**: tên máy (iPhone XS, 11, 13 Pro Max…), chip, iOS, màn hình.
-- **Tự kiểm tra Free Fire / FF MAX / FF SG**: hỏi iOS qua `LSApplicationWorkspace`, có hiệu chuẩn
+- **Tự kiểm tra Free Fire / FF MAX / FF VN**: hỏi iOS qua `LSApplicationWorkspace`, có hiệu chuẩn
   (nếu API không nhận ra chính app này thì app sẽ báo "KHÔNG XÁC ĐỊNH" chứ không đoán bừa).
 - **Nhẹ máy, giảm hao pin**: xem mục 4.
 - **Dùng Files để chọn và quản lý tệp**: xem mục 5.
