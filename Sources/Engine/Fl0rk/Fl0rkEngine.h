@@ -69,7 +69,7 @@ NSArray<NSNumber *> *FLScanPattern(NSNumber *start,
 #pragma mark - Gọi hàm từ xa
 
 /// Gọi hàm trong tiến trình đích.
-/// Cách làm giống App gốc: mach_vm_allocate → mach_vm_write (tham số + thunk BRK)
+/// Cách làm giống App gốc: vm_allocate → vm_write (tham số + thunk BRK)
 /// → thread_create_running với ARM_THREAD_STATE64 → chờ thread dừng ở thunk → đọc x0.
 /// args tối đa 8 giá trị 64-bit (x0…x7).
 /// Trả @{ @"ok": BOOL, @"ret": NSNumber, @"err": NSString, @"kr": NSNumber }
