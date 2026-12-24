@@ -59,7 +59,7 @@ struct Fl0rkView: View {
                 } label: {
                     Label("DÒ LẠI", systemImage: "arrow.clockwise")
                         .font(.system(size: 12, weight: .heavy, design: .rounded))
-                        .kerning(1.2)
+                        .tracking(1.2)
                         .foregroundColor(Neon.cyan)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 11)
