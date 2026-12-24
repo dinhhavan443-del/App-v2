@@ -26,6 +26,7 @@ struct DashboardView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
+                    appArtworkCard
                     masterCard
                     statusCard
                     blockerCard
@@ -35,6 +36,30 @@ struct DashboardView: View {
                 .padding(.horizontal, 14)
                 .padding(.bottom, 28)
             }
+        }
+    }
+
+    private var appArtworkCard: some View {
+        NeonCard(title: "ẢNH ỨNG DỤNG", subtitle: "Chỗ trống để thêm ảnh sau", icon: "photo") {
+            VStack(spacing: 8) {
+                Image(systemName: "photo")
+                    .font(.system(size: 30, weight: .light))
+                    .foregroundColor(Neon.cyan.opacity(0.8))
+                Text("KHU VỰC ẢNH")
+                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .tracking(1.2)
+                    .foregroundColor(Neon.textDim)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 110)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.white.opacity(0.02))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Neon.cyan.opacity(0.24), style: StrokeStyle(lineWidth: 1, dash: [6, 5]))
+            )
         }
     }
 

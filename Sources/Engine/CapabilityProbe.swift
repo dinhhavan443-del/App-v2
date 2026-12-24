@@ -165,7 +165,7 @@ final class CapabilityProbe {
         switch bundleID {
         case "com.dts.freefireth":  return "freefire"
         case "com.dts.freefiremax": return "freefiremax"
-        case "com.garena.ffvn":     return "ffvn"
+        case "com.garena.ffvn":     return "freefire"
         default: return nil
         }
     }
