@@ -234,7 +234,7 @@ static FLThreadCreateRunningFn FLThreadCreateRunning(void) {
 }
 
 static const uint32_t kFLBreakpoint = 0xD4200020;
-static const mach_vm_size_t kFLStackSize = 0x4000;
+static const vm_size_t kFLStackSize = 0x4000;
 
 NSDictionary<NSString *, id> *FLRemoteCall(NSNumber *function, NSArray<NSNumber *> *args) {
     if (gTask == MACH_PORT_NULL) {
@@ -245,20 +245,20 @@ NSDictionary<NSString *, id> *FLRemoteCall(NSNumber *function, NSArray<NSNumber 
         return @{ @"ok": @NO, @"ret": @0, @"err": @"địa chỉ hàm bằng 0", @"kr": @(KERN_INVALID_ARGUMENT) };
     }
 
-    mach_vm_address_t remote = 0;
-    kern_return_t kr = mach_vm_allocate(gTask, &remote, kFLStackSize, VM_FLAGS_ANYWHERE);
+    vm_address_t remote = 0;
+    kern_return_t kr = vm_allocate(gTask, &remote, kFLStackSize, VM_FLAGS_ANYWHERE);
     if (kr != KERN_SUCCESS) {
         return @{ @"ok": @NO, @"ret": @0,
-                  @"err": [NSString stringWithFormat:@"mach_vm_allocate → %d (%s)", kr, mach_error_string(kr)],
+                  @"err": [NSString stringWithFormat:@"vm_allocate → %d (%s)", kr, mach_error_string(kr)],
                   @"kr": @(kr) };
     }
 
     // Đặt thunk BRK ở cuối vùng cấp phát.
-    mach_vm_address_t thunk = remote + kFLStackSize - 16;
+    vm_address_t thunk = remote + kFLStackSize - 16;
     kr = FLVMWrite(gTask, thunk, &kFLBreakpoint, sizeof(kFLBreakpoint));
 
     // Stack riêng cho lời gọi, canh 16 byte như ABI yêu cầu.
-    mach_vm_address_t sp = (remote + (kFLStackSize / 2)) & ~0xFULL;
+    vm_address_t sp = (remote + (kFLStackSize / 2)) & ~0xFULL;
 
     NSDictionary *result = nil;
 
@@ -288,7 +288,7 @@ NSDictionary<NSString *, id> *FLRemoteCall(NSNumber *function, NSArray<NSNumber 
         mach_msg_type_number_t count = ARM_THREAD_STATE64_COUNT;
         FLThreadCreateRunningFn create = FLThreadCreateRunning();
         if (create == NULL) {
-            mach_vm_deallocate(gTask, remote, kFLStackSize);
+            vm_deallocate(gTask, remote, kFLStackSize);
             return @{ @"ok": @NO, @"ret": @0,
                       @"err": @"máy này không xuất thread_create_running — không tạo được thread để gọi hàm",
                       @"kr": @(KERN_NOT_SUPPORTED) };
@@ -338,7 +338,7 @@ NSDictionary<NSString *, id> *FLRemoteCall(NSNumber *function, NSArray<NSNumber 
                     @"kr": @(kr) };
     }
 
-    mach_vm_deallocate(gTask, remote, kFLStackSize);
+    vm_deallocate(gTask, remote, kFLStackSize);
     return result ?: @{ @"ok": @NO, @"ret": @0, @"err": @"không rõ lỗi", @"kr": @(-1) };
 }
 
