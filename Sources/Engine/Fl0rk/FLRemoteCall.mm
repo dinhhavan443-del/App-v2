@@ -29,7 +29,7 @@ static task_t gTask = MACH_PORT_NULL;
 static pid_t  gPid  = 0;
 
 static kern_return_t FLVMWrite(task_t task,
-                               mach_vm_address_t address,
+                               vm_address_t address,
                                const void *data,
                                mach_msg_type_number_t length) {
     return vm_write(task,
@@ -126,12 +126,12 @@ NSData *FLReadMemory(NSNumber *address, NSNumber *length) {
     void *buf = malloc((size_t)len);
     if (buf == NULL) return nil;
 
-    mach_vm_size_t got = 0;
-    kern_return_t kr = mach_vm_read_overwrite(gTask,
-                                              (mach_vm_address_t)addr,
-                                              (mach_vm_size_t)len,
-                                              (mach_vm_address_t)(uintptr_t)buf,
-                                              &got);
+    vm_size_t got = 0;
+    kern_return_t kr = vm_read_overwrite(gTask,
+                                         (vm_address_t)addr,
+                                         (vm_size_t)len,
+                                         (vm_address_t)(uintptr_t)buf,
+                                         &got);
     if (kr != KERN_SUCCESS || got == 0) {
         free(buf);
         return nil;
@@ -141,12 +141,12 @@ NSData *FLReadMemory(NSNumber *address, NSNumber *length) {
 
 NSUInteger FLReadMemoryRaw(uint64_t address, void *buffer, NSUInteger length) {
     if (gTask == MACH_PORT_NULL || address == 0 || buffer == NULL || length == 0) return 0;
-    mach_vm_size_t got = 0;
-    kern_return_t kr = mach_vm_read_overwrite(gTask,
-                                              (mach_vm_address_t)address,
-                                              (mach_vm_size_t)length,
-                                              (mach_vm_address_t)(uintptr_t)buffer,
-                                              &got);
+    vm_size_t got = 0;
+    kern_return_t kr = vm_read_overwrite(gTask,
+                                         (vm_address_t)address,
+                                         (vm_size_t)length,
+                                         (vm_address_t)(uintptr_t)buffer,
+                                         &got);
     if (kr != KERN_SUCCESS) return 0;
     return (NSUInteger)got;
 }
@@ -159,7 +159,7 @@ NSDictionary<NSString *, id> *FLWriteMemory(NSNumber *address, NSData *data) {
         return @{ @"ok": @NO, @"err": @"độ dài ghi không hợp lệ", @"kr": @(KERN_INVALID_ARGUMENT) };
     }
     kern_return_t kr = FLVMWrite(gTask,
-                                 (mach_vm_address_t)address.unsignedLongLongValue,
+                                 (vm_address_t)address.unsignedLongLongValue,
                                  data.bytes,
                                  (mach_msg_type_number_t)data.length);
     if (kr != KERN_SUCCESS) {
