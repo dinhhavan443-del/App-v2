@@ -340,7 +340,7 @@ NSDictionary<NSString *, id> *FLResolveSymbol(NSString *image, NSString *symbol)
             NSUInteger strLen = strtab.length;
 
             const NSUInteger chunk = 4096;   // đọc từng khối nlist_64 cho nhẹ
-            uint8_t *buf = malloc(chunk * sizeof(struct nlist_64));
+            uint8_t *buf = (uint8_t *)malloc(chunk * sizeof(struct nlist_64));
             if (buf != NULL) {
                 for (uint64_t done = 0; done < layout.nsyms; done += chunk) {
                     uint64_t take = MIN((uint64_t)chunk, layout.nsyms - done);
@@ -354,9 +354,9 @@ NSDictionary<NSString *, id> *FLResolveSymbol(NSString *image, NSString *symbol)
                         memcpy(&nl, buf + i * sizeof(struct nlist_64), sizeof(nl));
 
                         if ((nl.n_type & N_STAB) != 0) continue;
-                        if (nl.n_strx == 0 || nl.n_strx >= strLen) continue;
+                        if (nl.n_un.n_strx == 0 || nl.n_un.n_strx >= strLen) continue;
 
-                        const char *name = strings + nl.n_strx;
+                        const char *name = strings + nl.n_un.n_strx;
                         const char *want = symbol.UTF8String;
                         if (name[0] == '_' && want[0] != '_') {
                             // Mach-O thêm '_' trước symbol C

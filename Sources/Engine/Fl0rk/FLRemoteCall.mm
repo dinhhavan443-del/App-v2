@@ -28,6 +28,16 @@
 static task_t gTask = MACH_PORT_NULL;
 static pid_t  gPid  = 0;
 
+static kern_return_t FLVMWrite(task_t task,
+                               mach_vm_address_t address,
+                               const void *data,
+                               mach_msg_type_number_t length) {
+    return vm_write(task,
+                    (vm_address_t)address,
+                    (pointer_t)data,
+                    length);
+}
+
 task_t FLTaskPort(void) { return gTask; }
 pid_t  FLTargetPid(void) { return gPid; }
 
@@ -148,13 +158,13 @@ NSDictionary<NSString *, id> *FLWriteMemory(NSNumber *address, NSData *data) {
     if (data.length == 0 || data.length > (4ULL << 20)) {
         return @{ @"ok": @NO, @"err": @"độ dài ghi không hợp lệ", @"kr": @(KERN_INVALID_ARGUMENT) };
     }
-    kern_return_t kr = mach_vm_write(gTask,
-                                     (mach_vm_address_t)address.unsignedLongLongValue,
-                                     (vm_offset_t)data.bytes,
-                                     (mach_msg_type_number_t)data.length);
+    kern_return_t kr = FLVMWrite(gTask,
+                                 (mach_vm_address_t)address.unsignedLongLongValue,
+                                 data.bytes,
+                                 (mach_msg_type_number_t)data.length);
     if (kr != KERN_SUCCESS) {
         return @{ @"ok": @NO,
-                  @"err": [NSString stringWithFormat:@"mach_vm_write → %d (%s)", kr, mach_error_string(kr)],
+                  @"err": [NSString stringWithFormat:@"vm_write → %d (%s)", kr, mach_error_string(kr)],
                   @"kr": @(kr) };
     }
     return @{ @"ok": @YES, @"err": @"", @"kr": @(KERN_SUCCESS) };
@@ -245,7 +255,7 @@ NSDictionary<NSString *, id> *FLRemoteCall(NSNumber *function, NSArray<NSNumber 
 
     // Đặt thunk BRK ở cuối vùng cấp phát.
     mach_vm_address_t thunk = remote + kFLStackSize - 16;
-    kr = mach_vm_write(gTask, thunk, (vm_offset_t)&kFLBreakpoint, sizeof(kFLBreakpoint));
+    kr = FLVMWrite(gTask, thunk, &kFLBreakpoint, sizeof(kFLBreakpoint));
 
     // Stack riêng cho lời gọi, canh 16 byte như ABI yêu cầu.
     mach_vm_address_t sp = (remote + (kFLStackSize / 2)) & ~0xFULL;
@@ -265,7 +275,7 @@ NSDictionary<NSString *, id> *FLRemoteCall(NSNumber *function, NSArray<NSNumber 
             uint64_t extra[8] = {0};
             NSUInteger m = MIN(args.count - 8, (NSUInteger)8);
             for (NSUInteger i = 0; i < m; i++) extra[i] = args[8 + i].unsignedLongLongValue;
-            mach_vm_write(gTask, sp, (vm_offset_t)extra, (mach_msg_type_number_t)(m * sizeof(uint64_t)));
+            FLVMWrite(gTask, sp, extra, (mach_msg_type_number_t)(m * sizeof(uint64_t)));
         }
 
         state.__pc = fn;
@@ -324,7 +334,7 @@ NSDictionary<NSString *, id> *FLRemoteCall(NSNumber *function, NSArray<NSNumber 
         }
     } else {
         result = @{ @"ok": @NO, @"ret": @0,
-                    @"err": [NSString stringWithFormat:@"mach_vm_write thunk → %d (%s)", kr, mach_error_string(kr)],
+                    @"err": [NSString stringWithFormat:@"vm_write thunk → %d (%s)", kr, mach_error_string(kr)],
                     @"kr": @(kr) };
     }
 
